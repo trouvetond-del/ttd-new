@@ -40,5 +40,5 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           FORCE_KIND: ${{ github.event.inputs.force_kind }}
         run: |
-          npm install --no-audit --no-fund @supabase/supabase-js@2
+          npm install --no-audit --no-fund @supabase/supabase-js@2 @lovable.dev/ai-gateway
           node run.mjs
