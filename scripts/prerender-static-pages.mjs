@@ -77,6 +77,30 @@ console.log('[prerender-static-pages] Généré: /tarifs-demenagement-2026');
   console.log('[prerender-static-pages] Généré: /calculateur-prix-demenagement');
 }
 
+// --- Calculateur de volume ---
+{
+  const v = seo.volume;
+  const vurl = `${SITE_URL}/calculateur-volume`;
+  const root = `<div style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;">
+<h1>Calculateur de volume de déménagement</h1>
+<p>Indiquez vos meubles pièce par pièce pour estimer le volume de votre déménagement en m³. Nous ajoutons 10 % pour les petits objets, comme le font les déménageurs.</p>
+<p>${esc(v.intro)}</p>
+<h2>${esc(v.methode_titre)}</h2><ul>${v.methode.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+<p>${esc(v.regle)}</p>
+<h2>${esc(v.exemples_titre)}</h2><table><thead><tr><th>Logement</th><th>Volume moyen</th></tr></thead><tbody>${v.exemples.map((e) => `<tr><td>${esc(e.logement)}</td><td>${esc(e.volume)}</td></tr>`).join('')}</tbody></table>
+<h2>${esc(v.conseils_titre)}</h2><p>${esc(v.conseils)}</p>
+<p><a href="/client/quote">Recevoir jusqu'à 3 devis gratuits</a> · <a href="/calculateur-prix-demenagement">Calculateur de prix</a> · <a href="/tarifs-demenagement-2026">Tarifs déménagement 2026</a></p>
+</div>`;
+  fs.mkdirSync(path.join(DIST, 'calculateur-volume'), { recursive: true });
+  fs.writeFileSync(path.join(DIST, 'calculateur-volume', 'index.html'), withHead(base, {
+    title: 'Calculateur de volume de déménagement (m³) gratuit',
+    description: 'Estimez le volume de votre déménagement en m³ pièce par pièce. Exemples studio, T2, T3, maison, méthode simple et jusqu’à 3 devis de déménageurs vérifiés.',
+    url: vurl,
+    root,
+  }));
+  console.log('[prerender-static-pages] Généré: /calculateur-volume');
+}
+
 // --- 404 ---
 fs.writeFileSync(path.join(DIST, '404.html'), withHead(base, {
   title: 'Page introuvable | TrouveTonDéménageur',
