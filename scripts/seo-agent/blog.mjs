@@ -8,6 +8,8 @@ const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
 const MODEL = process.env.OPENAI_MODEL || "gpt-4.1";
 
 const CLIENT_TOPICS = [
+  // Priorité (rapport SEO du 8 décembre 2026) : Nice et Angers sont en 2e page Google.
+  "déménagement nice", "déménagement angers",
   "trouver un déménageur pas cher", "prix d'un déménagement", "devis déménagement gratuit",
   "comment choisir son déménageur", "déménagement petit volume", "calculer le volume de son déménagement",
   "déménagement longue distance prix", "aide au déménagement CAF", "check-list déménagement",
