@@ -6,6 +6,7 @@ import { ArrowRight, Minus, Plus, Box } from 'lucide-react';
 import { VOLUME_ROOMS, computeVolume, homeSizeForVolume } from '../utils/volumeCalculator';
 import { rememberAcquisitionSource } from '../utils/acquisitionSource';
 import { saveQuotePrefill } from '../utils/quotePrefill';
+import seo from '../data/seo-content.json';
 
 const TITLE = 'Calculateur de volume de déménagement (m³) | TTD';
 
@@ -82,6 +83,17 @@ export default function VolumeCalculatorPage() {
             </div>
           )}
         </div>
+        <section className="mt-12 text-gray-700 space-y-4">
+          <p>{seo.volume.intro}</p>
+          <h2 className="text-2xl font-bold text-gray-900 pt-2">{seo.volume.methode_titre}</h2>
+          <ul className="list-disc pl-5 space-y-1">{seo.volume.methode.map(m => <li key={m}>{m}</li>)}</ul>
+          <p>{seo.volume.regle}</p>
+          <h2 className="text-2xl font-bold text-gray-900 pt-2">{seo.volume.exemples_titre}</h2>
+          <table className="w-full text-sm bg-white rounded-xl border border-gray-100"><thead><tr className="text-left"><th className="p-3">Logement</th><th className="p-3">Volume moyen</th></tr></thead>
+            <tbody>{seo.volume.exemples.map(e => <tr key={e.logement} className="border-t border-gray-100"><td className="p-3">{e.logement}</td><td className="p-3">{e.volume}</td></tr>)}</tbody></table>
+          <h2 className="text-2xl font-bold text-gray-900 pt-2">{seo.volume.conseils_titre}</h2>
+          <p>{seo.volume.conseils}</p>
+        </section>
       </main>
     </div>
   );
