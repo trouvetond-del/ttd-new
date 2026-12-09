@@ -64,7 +64,12 @@ if (!item) { console.log("Toutes les villes du lot ont déjà leur Reel cette se
 const script = audience === "client" ? item.scriptClient : item.scriptMover;
 const caption = `${script.caption}\n\n${script.hashtags.join(" ")}`.replace(/👉\s*https:\/\/www\.trouvetondemenageur\.fr/, `👉 ${SITE}`);
 
-const { data: row, error } = await sb.from("marketing_posts").upsert({ slot_date: today, kind, audience, topic: item.city, title: script.title, body: caption, status: "pending", error: null }, { onConflict: "slot_date,kind" }).select("id").single();
+// Pas de contrainte unique (slot_date, kind) : on réutilise la ligne du jour si elle existe.
+const fields = { slot_date: today, kind, audience, topic: item.city, title: script.title, body: caption, status: "pending", error: null };
+const { data: existing } = await sb.from("marketing_posts").select("id").eq("slot_date", today).eq("kind", kind).neq("status", "published").order("created_at", { ascending: false }).limit(1).maybeSingle();
+const { data: row, error } = existing
+  ? await sb.from("marketing_posts").update(fields).eq("id", existing.id).select("id").single()
+  : await sb.from("marketing_posts").insert(fields).select("id").single();
 if (error) throw new Error(`Base : ${error.message}`);
 
 try {
