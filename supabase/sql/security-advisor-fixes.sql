@@ -31,23 +31,17 @@ ALTER VIEW public.quote_requests_with_counts SET (security_invoker = on);
 ALTER VIEW public.nearby_mission_opportunities SET (security_invoker = on);
 REVOKE ALL ON public.admin_contracts_view, public.pending_payment_releases FROM anon;
 
--- 3) Performances (Auth RLS Initialization Plan) : auth.uid() évalué une fois par requête.
-DO $$
-DECLARE r record; q text; c text; stmt text; n int := 0;
-BEGIN
-  FOR r IN SELECT * FROM pg_policies WHERE schemaname='public'
-     AND (coalesce(qual,'')||coalesce(with_check,'')) ~ '(?<!SELECT )auth\.(uid|role|jwt)\(\)' LOOP
-    q := regexp_replace(r.qual, '(?<!SELECT )auth\.(uid|role|jwt)\(\)', '(SELECT auth.\1())', 'g');
-    c := regexp_replace(r.with_check, '(?<!SELECT )auth\.(uid|role|jwt)\(\)', '(SELECT auth.\1())', 'g');
-    stmt := format('ALTER POLICY %I ON public.%I', r.policyname, r.tablename);
-    IF q IS NOT NULL THEN stmt := stmt || ' USING (' || q || ')'; END IF;
-    IF c IS NOT NULL THEN stmt := stmt || ' WITH CHECK (' || c || ')'; END IF;
-    EXECUTE stmt; n := n + 1;
-  END LOOP;
-  RAISE NOTICE 'Règles optimisées : %', n;
-END $$;
-
 COMMIT;
+
+-- 3) Performances (Auth RLS Initialization Plan) : auth.uid() évalué une fois par requête.
+-- Une règle par transaction (\gexec) pour éviter les blocages avec le trafic réel.
+SET lock_timeout = '5s';
+SELECT format('ALTER POLICY %I ON public.%I', policyname, tablename)
+  || coalesce(' USING (' || regexp_replace(qual, '(?<!SELECT )auth\.(uid|role|jwt)\(\)', '(SELECT auth.\1())', 'g') || ')', '')
+  || coalesce(' WITH CHECK (' || regexp_replace(with_check, '(?<!SELECT )auth\.(uid|role|jwt)\(\)', '(SELECT auth.\1())', 'g') || ')', '')
+FROM pg_policies WHERE schemaname='public'
+  AND (coalesce(qual,'')||coalesce(with_check,'')) ~ '(?<!SELECT )auth\.(uid|role|jwt)\(\)' \gexec
+
 
 -- Vérifications
 SELECT 'rls notification_queue', relrowsecurity FROM pg_class WHERE oid='public.notification_queue'::regclass;
