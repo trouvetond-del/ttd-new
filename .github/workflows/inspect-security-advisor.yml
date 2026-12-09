@@ -1,0 +1,12 @@
+name: Inspect security advisor
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['scripts/inspect-security-advisor.sql']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y postgresql-client >/dev/null; psql "${{ secrets.SUPABASE_DB_URL }}" -At -f scripts/inspect-security-advisor.sql
