@@ -382,6 +382,31 @@
         "Le centre a beaucoup de voies réservées aux bus et tram : vérifiez l'accès du camion.",
         "La rentrée universitaire rend septembre très demandé.",
         "Demandez l'autorisation de stationnement à la mairie au moins 10 jours avant le jour J."
+      ],
+      "referencement_local": [
+        {
+          "titre": "Déménagement à Grenoble : anticiper les accès dans l’hyper-centre et à Berriat",
+          "paragraphes": [
+            "Dans l’hyper-centre, autour de Championnet ou de l’Île Verte, les voies de tram et de bus limitent souvent l’arrêt d’un camion. À Berriat, Saint-Bruno ou Europole, précisez l’étage, la capacité de l’ascenseur et la distance entre le camion et l’entrée : le déménageur peut ainsi prévoir le portage ou un monte-meubles.",
+            "Demandez l’autorisation de stationnement à la mairie au moins dix jours avant le jour J et vérifiez les règles de votre copropriété."
+          ],
+          "lien": "Demander un devis de déménagement à Grenoble"
+        },
+        {
+          "titre": "Comparer les devis de déménageurs à Grenoble et dans la métropole",
+          "paragraphes": [
+            "Pour un déménagement entre Grenoble et Échirolles, Saint-Martin-d’Hères, Meylan ou Fontaine, renseignez les deux adresses et le volume à transporter. Le prix dépend autant des étages, de l’accès et des services choisis (emballage, démontage, débarras) que de la distance.",
+            "Comparez les devis sur le même inventaire et regardez ce que chaque déménageur inclut, pas seulement le montant."
+          ],
+          "lien": "Comparer les devis pour mon déménagement en Isère"
+        },
+        {
+          "titre": "Déménagement étudiant ou petit volume à Grenoble : bien préparer la rentrée",
+          "paragraphes": [
+            "Septembre est très demandé à Grenoble avec la rentrée universitaire. Pour un studio près du campus ou un petit appartement en centre-ville, listez vos cartons, votre lit, votre bureau et vos appareils, puis indiquez plusieurs dates possibles. Votre compte client est créé lors de l’envoi du formulaire complet, avec les adresses, les étages et le volume."
+          ],
+          "lien": "Décrire mon petit déménagement à Grenoble"
+        }
       ]
     },
     "dijon": {
