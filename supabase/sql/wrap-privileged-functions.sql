@@ -12,18 +12,18 @@ DECLARE
   r record;
   n_in integer;
   call_args text;
+  pub_sig text;
   inner_sig text;
-  new_sig text;
   vol text;
   body text;
   moved integer := 0;
 BEGIN
   FOR r IN
     SELECT p.oid,
-           p.oid::regprocedure::text AS sig,
            p.proname,
            coalesce(p.provolatile::text, 'i') AS vol,
            pg_get_function_arguments(p.oid) AS args,
+           pg_get_function_identity_arguments(p.oid) AS ident,
            pg_get_function_result(p.oid) AS res,
            p.proretset,
            coalesce(array_to_string(p.proargmodes::text[], ','), '') AS modes,
@@ -53,8 +53,10 @@ BEGIN
 
     vol := CASE r.vol WHEN 's' THEN 'STABLE' WHEN 'i' THEN 'IMMUTABLE' ELSE '' END;
 
-    EXECUTE format('ALTER FUNCTION %s SET SCHEMA app_internal', r.sig);
-    inner_sig := 'app_internal' || substring(r.sig from 7);
+    pub_sig := 'public.' || quote_ident(r.proname) || '(' || r.ident || ')';
+    inner_sig := 'app_internal.' || quote_ident(r.proname) || '(' || r.ident || ')';
+
+    EXECUTE format('ALTER FUNCTION %s SET SCHEMA app_internal', pub_sig);
     EXECUTE format('ALTER FUNCTION %s SET search_path TO public, app_internal, pg_temp', inner_sig);
 
     EXECUTE format(
@@ -62,15 +64,10 @@ BEGIN
       || 'SET search_path TO public, app_internal, pg_temp AS $wrap$ %s $wrap$',
       r.proname, r.args, r.res, vol, body);
 
-    EXECUTE 'SELECT oid::regprocedure::text FROM pg_proc WHERE proname = '
-            || quote_literal(r.proname)
-            || ' AND pronamespace = ''public''::regnamespace'
-      INTO new_sig;
-
-    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', new_sig);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', new_sig);
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon', pub_sig);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated, service_role', pub_sig);
     IF r.proname = 'list_open_moves' THEN
-      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO anon', new_sig);
+      EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO anon', pub_sig);
     END IF;
 
     moved := moved + 1;
@@ -81,7 +78,7 @@ END $$;
 
 -- Nothing privileged may remain reachable through the public API.
 DO $$
-DECLARE bad text[] := ARRAY[]::text[];
+DECLARE bad text[];
 BEGIN
   SELECT array_agg(p.proname ORDER BY p.proname) INTO bad
     FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -98,15 +95,15 @@ DO $$
 DECLARE r record; missing text[] := ARRAY[]::text[];
 BEGIN
   FOR r IN
-    SELECT p.proname, pg_get_function_arguments(p.oid) AS args
+    SELECT p.proname, pg_get_function_identity_arguments(p.oid) AS ident
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public'
-       AND p.prosrc LIKE 'SELECT %app_internal.%'
+       AND p.prosrc LIKE '%app_internal.%'
   LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_proc q JOIN pg_namespace m ON m.oid = q.pronamespace
        WHERE m.nspname = 'app_internal' AND q.proname = r.proname
-         AND pg_get_function_arguments(q.oid) = r.args AND q.prosecdef
+         AND pg_get_function_identity_arguments(q.oid) = r.ident AND q.prosecdef
     ) THEN
       missing := missing || r.proname;
     END IF;
