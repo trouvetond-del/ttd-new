@@ -63,7 +63,7 @@ export default function MovingTracking() {
       setLoading(true);
 
       const { data: qrData, error: qrError } = await supabase
-        .from('quote_requests')
+        .from('quote_requests_with_privacy')
         .select('*')
         .eq('id', quoteRequestId)
         .single();

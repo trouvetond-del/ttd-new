@@ -4,5 +4,5 @@ SELECT 'FUNCTIONS',json_agg(x) FROM (SELECT p.oid::regprocedure::text signature,
 SELECT 'COLUMNS',json_agg(x) FROM (SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('movers','quote_requests','moving_status','activity_logs','activity_timeline','notifications','mover_documents','trucks')) x;
 SELECT 'BUCKETS',json_agg(x) FROM (SELECT id,public FROM storage.buckets) x;
 SELECT 'INDEXES',json_agg(x) FROM (SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public') x;
-SELECT 'ACQUISITION',json_agg(x) FROM (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date day,is_draft,status,acquisition_source,count(*) n FROM quote_requests WHERE created_at >= '2026-12-07T00:00:00+01' AND created_at < '2026-12-14T00:00:00+01' GROUP BY 1,2,3,4) x;
+SELECT 'ACQUISITION',json_agg(x) FROM (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date AS record_date,is_draft,status,acquisition_source,count(*) n FROM quote_requests WHERE created_at >= '2026-12-07T00:00:00+01' AND created_at < '2026-12-14T00:00:00+01' GROUP BY 1,2,3,4) x;
 SELECT 'CONTENT',json_agg(x) FROM (SELECT slot_date,kind,status,count(*) n FROM marketing_posts WHERE slot_date >= '2026-12-07' GROUP BY 1,2,3) x;

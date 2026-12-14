@@ -75,9 +75,8 @@ export function MoverDashboard({ onNotificationQuoteRequest }: MoverDashboardPro
         // dessus (ex: devis-rapide jamais terminé, volume_m3 = 0), ce qui
         // donne l'impression que le site est cassé.
         const { count: availableCount } = await supabase
-          .from('quote_requests')
+          .from('quote_requests_with_privacy')
           .select('*', { count: 'exact', head: true })
-          .is('deleted_at', null)
           .in('status', ['new', 'quoted'])
           .eq('is_draft', false)
           .not('from_home_size', 'is', null)

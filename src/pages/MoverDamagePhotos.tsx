@@ -271,7 +271,7 @@ export default function MoverDamagePhotos() {
 
     try {
       const { data: quoteRequest } = await supabase
-        .from('quote_requests')
+        .from('quote_requests_with_privacy')
         .select('client_user_id')
         .eq('id', selectedMoving.quote_request_id)
         .single();

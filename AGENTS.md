@@ -35,3 +35,8 @@
 - City-specific SEO sections live in seo-content.json and are rendered in both CityPage and the city prerenderer; keep their quote links pointed at the complete client form. Why: crawlers and visitors must receive the same local content without bypassing required move details.
 
 - Service catalogs are centralized in moverServices; signup paths synchronize services/specialties while equipment ownership uses the existing explicit has_furniture_lift flag, never inferred from offering the service. Why: admin lift-only searches must identify declared equipment owners, not rental providers.
+
+- Security-advisor deployments fail on the first SQL error and run transactional, ownership-scoped changes; keep authenticated admin/mission RPCs with explicit identity checks, while triggers and unchecked financial writers remain server-only. Why: a green workflow must mean the whole security change succeeded without breaking authorized work.
+- Social Studio kind constraints include acquisition Reels and opportunities in every initializer. Why: recurring initializers must not invalidate records created by other agents.
+
+- Privacy views are security-invoker interfaces over identity-scoped masked projections; base tables stay owner/admin-only and computed relationships preserve embedded reads. Why: hiding fields in a view must not leave a direct API bypass.

@@ -229,8 +229,8 @@ export default function ClientQuotesPage() {
     setLoadingMoverDetails(true);
     try {
       const { data, error } = await supabase
-        .from('movers')
-        .select('id, company_name, email, phone, address, city, postal_code, siret, average_rating, total_moves, manager_firstname, manager_lastname')
+        .from('movers_with_privacy')
+        .select('id, company_name, email, phone, address, city, postal_code, siret, average_rating, total_moves:completed_moves, manager_firstname, manager_lastname')
         .eq('id', moverId)
         .single();
 

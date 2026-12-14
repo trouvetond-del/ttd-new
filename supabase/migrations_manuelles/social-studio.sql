@@ -7,7 +7,7 @@ ALTER TABLE public.marketing_posts ADD COLUMN IF NOT EXISTS updated_at timestamp
 ALTER TABLE public.marketing_posts ALTER COLUMN slot_date SET DEFAULT current_date;
 ALTER TABLE public.marketing_posts DROP CONSTRAINT IF EXISTS marketing_posts_kind_check;
 ALTER TABLE public.marketing_posts ADD CONSTRAINT marketing_posts_kind_check
-  CHECK (kind IN ('article_client','article_mover','video_client','video_mover','manual_image','manual_video'));
+  CHECK (kind IN ('article_client','article_mover','video_client','video_mover','manual_image','manual_video','opportunity','acq_video_client','acq_video_mover'));
 ALTER TABLE public.marketing_posts DROP CONSTRAINT IF EXISTS marketing_posts_audience_check;
 ALTER TABLE public.marketing_posts ADD CONSTRAINT marketing_posts_audience_check
   CHECK (audience IN ('client','mover','all'));

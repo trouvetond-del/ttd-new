@@ -483,7 +483,7 @@ export default function MoverMyQuotesPage({ notificationQuoteRequestId, onQuoteR
       if (editingQuote.status === 'expired') {
         // Get the quote request to calculate new validity date
         const { data: qrData } = await supabase
-          .from('quote_requests')
+          .from('quote_requests_with_privacy')
           .select('moving_date, date_flexibility_days')
           .eq('id', editingQuote.quote_request_id)
           .single();
@@ -515,7 +515,7 @@ export default function MoverMyQuotesPage({ notificationQuoteRequestId, onQuoteR
       }
 
       const { data: quoteRequest } = await supabase
-        .from('quote_requests')
+        .from('quote_requests_with_privacy')
         .select('client_user_id, from_city, to_city')
         .eq('id', editingQuote.quote_request_id)
         .single();
@@ -1206,7 +1206,7 @@ Ce document est un contrat de déménagement généré par TrouveTonDéménageur
                               
                               // Download contract as professional PDF
                               const { data: fullRequest } = await supabase
-                                .from('quote_requests')
+                                .from('quote_requests_with_privacy')
                                 .select('*')
                                 .eq('id', quote.quote_request_id)
                                 .maybeSingle();

@@ -113,7 +113,7 @@ export function ClientDashboard() {
             const quotesWithMovers = await Promise.all(
               (quotesData || []).map(async (quote) => {
                 const { data: moverData, error: moverError } = await supabase
-                  .from('movers')
+                  .from('movers_with_privacy')
                   .select('*')
                   .eq('id', quote.mover_id)
                   .maybeSingle();
@@ -790,7 +790,7 @@ Ce document est un contrat de déménagement généré par TrouveTonDéménageur
                                                 .maybeSingle();
                                               
                                               const { data: moverInfo } = await supabase
-                                                .from('movers')
+                                                .from('movers_with_privacy')
                                                 .select('*')
                                                 .eq('id', quote.mover_id)
                                                 .maybeSingle();

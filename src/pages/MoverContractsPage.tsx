@@ -141,7 +141,7 @@ export default function MoverContractsPage() {
       if (contract.quote_id) {
         const { data: q } = await supabase
           .from('quotes')
-          .select('*, quote_request:quote_requests(*)')
+          .select('*, quote_request:quote_requests_with_privacy(*)')
           .eq('id', contract.quote_id)
           .maybeSingle();
         if (q) {

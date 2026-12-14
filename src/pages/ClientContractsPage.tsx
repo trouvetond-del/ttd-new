@@ -51,7 +51,7 @@ export default function ClientContractsPage() {
 
         if (contract.mover_id) {
           const { data: m } = await supabase
-            .from('movers')
+            .from('movers_with_privacy')
             .select('*')
             .eq('id', contract.mover_id)
             .maybeSingle();
@@ -204,7 +204,7 @@ export default function ClientContractsPage() {
         }
 
         const { data: m } = await supabase
-          .from('movers')
+          .from('movers_with_privacy')
           .select('*')
           .eq('id', contract.mover_id)
           .maybeSingle();
