@@ -44,6 +44,7 @@ BEGIN
 
     SELECT string_agg('$' || i, ', ' ORDER BY i) INTO call_args
       FROM generate_series(1, n_in) i;
+    call_args := coalesce(call_args, '');
 
     IF r.proretset THEN
       body := 'SELECT * FROM app_internal.' || quote_ident(r.proname) || '(' || call_args || ')';
