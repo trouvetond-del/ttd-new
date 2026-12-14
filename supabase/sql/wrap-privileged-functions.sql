@@ -123,7 +123,8 @@ BEGIN
     SELECT p.proname, p.proretset
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'public' AND p.provolatile = 's'
-       AND coalesce(array_length(p.proargnames, 1), 0) = 0
+       AND pg_get_function_identity_arguments(p.oid) = ''
+       AND p.prosrc LIKE '%app_internal.%'
   LOOP
     BEGIN
       IF r.proretset THEN
