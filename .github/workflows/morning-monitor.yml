@@ -36,7 +36,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.hour.outputs.run == 'true'
         with:
-          version: latest
+          version: 3.6.0
       - name: Actualiser le service email existant
         if: steps.hour.outputs.run == 'true'
         env:
