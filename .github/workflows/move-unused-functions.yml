@@ -1,0 +1,12 @@
+name: Move unused privileged functions
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['supabase/sql/move-unused-functions.sql']
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y postgresql-client >/dev/null; psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 -At -f supabase/sql/move-unused-functions.sql
