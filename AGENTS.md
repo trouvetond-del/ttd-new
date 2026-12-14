@@ -40,3 +40,5 @@
 - Social Studio kind constraints include acquisition Reels and opportunities in every initializer. Why: recurring initializers must not invalidate records created by other agents.
 
 - Privacy views are security-invoker interfaces over identity-scoped masked projections; base tables stay owner/admin-only and computed relationships preserve embedded reads. Why: hiding fields in a view must not leave a direct API bypass.
+
+- Scheduled content agents share the approved Lovable SDK fallback only on proven pre-execution provider quota/configuration failures; uncertain failures are never replayed. Why: one transport preserves text/audio behavior and prevents duplicate paid generations.

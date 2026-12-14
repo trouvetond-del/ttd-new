@@ -1,3 +1,4 @@
+import { openaiRequest } from "../agents/ai.mjs";
 // Agent marketing TrouveTonDemenageur — lancé chaque jour par GitHub Actions.
 // Planning (heure de Paris) :
 //   Lun/Mer/Ven : article CLIENT   — Mar/Jeu/Sam : article DÉMÉNAGEUR
@@ -39,15 +40,7 @@ const PLAN = { Mon: "article_client", Tue: "article_mover", Wed: "article_client
 const VIDEO = { Wed: "video_client", Sun: "video_mover" };
 
 // ---------- OpenAI ----------
-async function openai(path, body, raw = false) {
-  const r = await fetch(`https://api.openai.com/v1${path}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw new Error(`OpenAI ${path} [${r.status}] ${await r.text()}`);
-  return raw ? Buffer.from(await r.arrayBuffer()) : r.json();
-}
+const openai = (path, body, raw = false) => openaiRequest(path, body, raw);
 const outputText = (j) => j.output_text ?? j.output?.flatMap((o) => o.content ?? []).filter((c) => c.type === "output_text").map((c) => c.text).join("\n") ?? "";
 
 async function research(audience, avoidTopics) {

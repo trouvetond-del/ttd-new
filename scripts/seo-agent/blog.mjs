@@ -1,3 +1,4 @@
+import { openaiRequest } from "../agents/ai.mjs";
 // Agent SEO — articles de blog longs pour Google (table `articles`, visible sur /blog).
 // Lancé par .github/workflows/seo-agent.yml. 1 article / jour (mar, jeu, sam : déménageur ; autres jours : client).
 // Le sujet vient d'une liste de recherches Google réelles, en évitant ceux déjà traités.
@@ -35,13 +36,8 @@ const MOVER_TOPICS = [
 ];
 
 async function gpt(messages, json = true) {
-  const r = await fetch("https://api.openai.com/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: MODEL, messages, temperature: 0.7, ...(json ? { response_format: { type: "json_object" } } : {}) }),
-  });
-  if (!r.ok) throw new Error(`OpenAI ${r.status}: ${await r.text()}`);
-  return (await r.json()).choices[0].message.content;
+  const result = await openaiRequest('/chat/completions', {model:MODEL,messages,temperature:0.7,...(json ? {response_format:{type:'json_object'}} : {})});
+  return result.choices[0].message.content;
 }
 
 const slugify = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);

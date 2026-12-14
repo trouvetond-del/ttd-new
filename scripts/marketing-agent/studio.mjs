@@ -1,3 +1,4 @@
+import { openaiRequest } from "../agents/ai.mjs";
 // Studio Social Media : exécute les actions demandées par l'admin (publier, republier, modifier le texte,
 // refaire la voix off, supprimer) puis met à jour les statistiques Facebook / Instagram.
 // Lancé toutes les 30 min, à la suite de la modération des commentaires.
@@ -23,11 +24,7 @@ async function meta(method, path, params = {}) {
 let IG = process.env.IG_USER_ID;
 try { IG = (await meta("GET", `/${PAGE}`, { fields: "instagram_business_account" })).instagram_business_account?.id || IG; } catch {}
 
-async function openaiRaw(path, body) {
-  const r = await fetch(`https://api.openai.com/v1${path}`, { method: "POST", headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`OpenAI ${path} [${r.status}] ${await r.text()}`);
-  return Buffer.from(await r.arrayBuffer());
-}
+const openaiRaw = (path, body, raw = true) => openaiRequest(path, body, raw);
 async function genImage(prompt) {
   return generateImage(`${prompt}. Realistic photo, vertical, no text, no logo.`, "1024x1536");
 }

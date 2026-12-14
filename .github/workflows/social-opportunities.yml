@@ -36,7 +36,7 @@ jobs:
           psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 -f supabase/migrations_manuelles/social-opportunities.sql
       - name: Installer
         working-directory: scripts/marketing-agent
-        run: npm install --no-audit --no-fund @supabase/supabase-js@2 sharp@0.33
+        run: npm install --no-audit --no-fund @supabase/supabase-js@2 @lovable.dev/ai-gateway sharp@0.33
       - name: Modérer les commentaires
         if: github.event.inputs.only != 'posts'
         working-directory: scripts/marketing-agent

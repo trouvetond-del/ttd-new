@@ -182,7 +182,7 @@ export function ClientLayout({ children, title, subtitle }: ClientLayoutProps) {
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 transition-all duration-300 ${isMobile ? 'ml-0' : desktopMargin}`}>
+      <main className={`min-w-0 w-full flex-1 transition-all duration-300 ${isMobile ? 'ml-0' : desktopMargin}`}>
         <header className="bg-white shadow-sm sticky top-0 z-10">
           <div className="px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">

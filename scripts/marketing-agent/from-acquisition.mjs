@@ -1,3 +1,4 @@
+import { openaiRequest } from "../agents/ai.mjs";
 // Studio ← Machine d'acquisition : prend un script vidéo du lot du lundi, crée le Reel
 // (photos + voix off) et le publie sur Facebook/Instagram. Mardi : client, vendredi : déménageur.
 // Lille passe en premier, puis les autres villes du lot, une seule fois chacune par semaine.
@@ -18,11 +19,7 @@ const forced = process.env.FORCE_AUDIENCE;
 const audience = forced === "mover" || forced === "client" ? forced : g("weekday") === "Fri" ? "mover" : "client";
 const kind = audience === "client" ? "acq_video_client" : "acq_video_mover";
 
-async function openaiRaw(path, body) {
-  const r = await fetch(`https://api.openai.com/v1${path}`, { method: "POST", headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`OpenAI ${path} [${r.status}] ${await r.text()}`);
-  return Buffer.from(await r.arrayBuffer());
-}
+const openaiRaw = (path, body, raw = true) => openaiRequest(path, body, raw);
 async function upload(path, buf, contentType) {
   const { error } = await sb.storage.from("marketing-media").upload(path, buf, { contentType, upsert: true });
   if (error) throw new Error(`Stockage : ${error.message}`);

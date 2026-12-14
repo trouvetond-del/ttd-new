@@ -36,7 +36,7 @@ export async function generateImage(prompt, size = "1024x1024") {
           body: JSON.stringify({ ...a, prompt }),
         });
         const text = await r.text();
-        if (!r.ok) { errors.push(`${a.model} [${r.status}] ${text.slice(0, 200)}`); continue; }
+        if (!r.ok) { errors.push(`${a.model} [${r.status}] ${text.slice(0, 200)}`); if (/insufficient_quota|invalid_api_key/.test(text)) break; continue; }
         const d = JSON.parse(text)?.data?.[0];
         if (d?.b64_json) return Buffer.from(d.b64_json, "base64");
         if (d?.url) return await fromUrl(d.url);
