@@ -1,8 +1,19 @@
-SELECT 'VIEWS', json_agg(x) FROM (SELECT c.relname,pg_get_viewdef(c.oid) def,c.reloptions FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='v') x;
-SELECT 'POLICIES',json_agg(x) FROM (SELECT schemaname,tablename,policyname,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname IN ('public','storage')) x;
-SELECT 'FUNCTIONS',json_agg(x) FROM (SELECT p.oid::regprocedure::text signature,p.prorettype::regtype::text returns,p.prosecdef,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated, p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef AND p.prorettype != 'trigger'::regtype AND p.proname NOT LIKE 'trigger_%') x;
-SELECT 'COLUMNS',json_agg(x) FROM (SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('movers','quote_requests','moving_status','activity_logs','activity_timeline','notifications','mover_documents','trucks')) x;
-SELECT 'BUCKETS',json_agg(x) FROM (SELECT id,public FROM storage.buckets) x;
-SELECT 'INDEXES',json_agg(x) FROM (SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public') x;
-SELECT 'ACQUISITION',json_agg(x) FROM (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date AS record_date,is_draft,status,acquisition_source,count(*) n FROM quote_requests WHERE created_at >= '2026-12-07T00:00:00+01' AND created_at < '2026-12-14T00:00:00+01' GROUP BY 1,2,3,4) x;
-SELECT 'CONTENT',json_agg(x) FROM (SELECT slot_date,kind,status,count(*) n FROM marketing_posts WHERE slot_date >= '2026-12-07' GROUP BY 1,2,3) x;
+\set ON_ERROR_STOP on
+\t on
+SELECT 'F|' || p.oid || '|' || p.proname || '|' ||
+       coalesce(p.provolatile,'i') || '|' ||
+       replace(replace(pg_get_function_arguments(p.oid), E'\n', ' '), '|', ' ') || '|' ||
+       replace(pg_get_function_result(p.oid), '|', ' ') || '|' ||
+       p.proretset::int || '|' ||
+       coalesce(array_to_string(p.proargmodes, ','), '') || '|' ||
+       has_function_privilege('anon', p.oid, 'EXECUTE')::int || '|' ||
+       has_function_privilege('authenticated', p.oid, 'EXECUTE')::int || '|' ||
+       (p.proargnames IS NULL)::int
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.prosecdef
+  AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+       OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+ORDER BY p.proname;
+SELECT 'SCHEMAS|' || current_setting('pgrst.db_schemas', true);
