@@ -1,7 +1,8 @@
-select json_agg(x) from (
- select c.relname, pg_get_viewdef(c.oid) def, c.reloptions from pg_class c join pg_namespace n on n.oid=c.relnamespace
- where n.nspname='public' and c.relname in ('pending_payment_releases','urgent_quote_requests','movers_with_privacy','nearby_mission_opportunities','admin_contracts_view','quote_requests_with_counts','quote_requests_with_privacy')) x;
-select json_agg(x) from (select column_name,data_type from information_schema.columns where table_name='notification_queue') x;
-select json_agg(x) from (select grantee,privilege_type from information_schema.role_table_grants where table_name='notification_queue') x;
-select count(*) from public.notification_queue;
-select json_agg(x) from (select tablename, count(*) n from pg_policies where schemaname='public' and (qual ~ 'auth\.(uid|role|jwt)\(\)' or with_check ~ 'auth\.(uid|role|jwt)\(\)') group by 1) x;
+SELECT 'VIEWS', json_agg(x) FROM (SELECT c.relname,pg_get_viewdef(c.oid) def,c.reloptions FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='v') x;
+SELECT 'POLICIES',json_agg(x) FROM (SELECT schemaname,tablename,policyname,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname IN ('public','storage')) x;
+SELECT 'FUNCTIONS',json_agg(x) FROM (SELECT p.oid::regprocedure::text signature,p.prorettype::regtype::text returns,p.prosecdef,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated, p.prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef AND p.prorettype != 'trigger'::regtype AND p.proname NOT LIKE 'trigger_%') x;
+SELECT 'COLUMNS',json_agg(x) FROM (SELECT table_name,column_name,data_type FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('movers','quote_requests','moving_status','activity_logs','activity_timeline','notifications','mover_documents','trucks')) x;
+SELECT 'BUCKETS',json_agg(x) FROM (SELECT id,public FROM storage.buckets) x;
+SELECT 'INDEXES',json_agg(x) FROM (SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public') x;
+SELECT 'ACQUISITION',json_agg(x) FROM (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date day,is_draft,status,acquisition_source,count(*) n FROM quote_requests WHERE created_at >= '2026-12-07T00:00:00+01' AND created_at < '2026-12-14T00:00:00+01' GROUP BY 1,2,3,4) x;
+SELECT 'CONTENT',json_agg(x) FROM (SELECT slot_date,kind,status,count(*) n FROM marketing_posts WHERE slot_date >= '2026-12-07' GROUP BY 1,2,3) x;
