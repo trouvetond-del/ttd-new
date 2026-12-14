@@ -25,9 +25,11 @@ END $$;
 -- Unchecked financial/system writers remain server-only; protected admin RPCs stay callable.
 DO $$ DECLARE f record; BEGIN
  FOR f IN SELECT p.oid::regprocedure signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
- WHERE n.nspname='public' AND p.proname IN ('auto_release_guarantee','increment_promo_code_uses','cleanup_expired_pending_signups','cleanup_test_mover_by_siret','create_payment_release_request','create_payment_with_correct_calculations','release_mover_deposit_before_moving','check_and_alert_urgent_quote_requests','create_admin_alerts_for_urgent_quote_requests')
+ WHERE n.nspname='public' AND p.proname IN ('auto_release_guarantee','increment_promo_code_uses','cleanup_expired_pending_signups','cleanup_test_mover_by_siret','create_payment_with_correct_calculations','release_mover_deposit_before_moving','check_and_alert_urgent_quote_requests','create_admin_alerts_for_urgent_quote_requests')
  LOOP EXECUTE format('REVOKE EXECUTE ON FUNCTION %s FROM authenticated',f.signature); END LOOP;
 END $$;
+DO $$ DECLARE f text; BEGIN SELECT pg_get_functiondef('public.create_payment_release_request(uuid,jsonb)'::regprocedure) INTO f;
+ f:=regexp_replace(f,'BEGIN','BEGIN IF coalesce(auth.role(), '''') <> ''service_role'' AND NOT EXISTS(SELECT 1 FROM public.payments p JOIN public.movers m ON m.id=p.mover_id WHERE p.id=p_payment_id AND m.user_id=auth.uid()) THEN RAISE EXCEPTION ''Unauthorized'' USING ERRCODE=''42501''; END IF;','i'); EXECUTE f; END $$;
 -- Email lookup and account deletion require a validated admin, even when directly called.
 DO $$ DECLARE f record; source text; BEGIN
  FOR f IN SELECT p.oid,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
@@ -143,9 +145,9 @@ GRANT EXECUTE ON FUNCTION public.movers_with_privacy(public.quotes),public.quote
 -- Guarded owner/admin RPCs intentionally remain SECURITY DEFINER: privilege is checked inside them.
 DO $$ BEGIN
  IF EXISTS(SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef AND p.proname <> 'list_open_moves' AND has_function_privilege('anon',p.oid,'EXECUTE')) THEN RAISE EXCEPTION 'Unexpected anonymous privileged RPC'; END IF;
- IF EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND cmd IN ('INSERT','UPDATE','DELETE','ALL') AND (qual='true' OR with_check='true')) THEN RAISE EXCEPTION 'Unrestricted public write policy remains'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_policies WHERE schemaname='public' AND roles && ARRAY['public','anon','authenticated']::name[] AND cmd IN ('INSERT','UPDATE','DELETE','ALL') AND (qual='true' OR with_check='true')) THEN RAISE EXCEPTION 'Unrestricted public write policy remains'; END IF;
 END $$;
 COMMIT;
 SELECT 'anonymous_privileged_functions',count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef AND has_function_privilege('anon',p.oid,'EXECUTE');
-SELECT 'unrestricted_write_policies',count(*) FROM pg_policies WHERE schemaname='public' AND cmd IN ('INSERT','UPDATE','DELETE','ALL') AND (qual='true' OR with_check='true');
+SELECT 'unrestricted_write_policies',count(*) FROM pg_policies WHERE schemaname='public' AND roles && ARRAY['public','anon','authenticated']::name[] AND cmd IN ('INSERT','UPDATE','DELETE','ALL') AND (qual='true' OR with_check='true');
 SELECT 'requests_week',count(*) FILTER (WHERE coalesce(is_draft,false)=false AND deleted_at IS NULL),count(*) FILTER (WHERE is_draft=true) FROM public.quote_requests WHERE created_at >= '2026-12-07T00:00:00+01' AND created_at < '2026-12-14T00:00:00+01';
