@@ -1,7 +1,7 @@
 name: Studio — Reels de la Machine d'acquisition
+# Planning automatique EN PAUSE depuis le 19 décembre 2026 (création de vidéos trop coûteuse en crédits).
+# Pour le rétablir : remettre « schedule: - cron: "0 10 * * 2,5" » sous « on: ».
 on:
-  schedule:
-    - cron: "0 10 * * 2,5"  # mardi (client) et vendredi (déménageur), 11 h Paris
   workflow_dispatch:
     inputs:
       force_audience:

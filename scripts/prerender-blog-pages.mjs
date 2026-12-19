@@ -6,6 +6,7 @@
 import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sanitizeArticleHtml, extractFaq, faqJsonLd, isHtmlArticle } from './blog-html.mjs';
 
 const SITE_URL = 'https://www.trouvetondemenageur.fr';
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -25,7 +26,10 @@ function build(a) {
   const url = `${SITE_URL}/blog/${a.slug}`;
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: clean(a.titre), datePublished: a.created_at, dateModified: a.updated_at || a.created_at, mainEntityOfPage: url, publisher: { '@type': 'Organization', name: 'TrouveTonDéménageur', logo: { '@type': 'ImageObject', url: `${SITE_URL}/ttd-logo.png` } } };
   const paras = text.substring(0, 4000).split(/(?<=\.)\s+/).reduce((acc, s, i) => { const k = Math.floor(i / 4); acc[k] = (acc[k] || '') + ' ' + s; return acc; }, []);
-  const body = `<div id="root"><article style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;"><p><a href="/blog">Blog</a></p><h1>${esc(clean(a.titre))}</h1>${paras.map(p => `<p>${esc(p.trim())}</p>`).join('')}<p><a href="/client/auth-choice">Obtenir mon devis gratuit</a></p></article></div>`;
+  // Articles récents (HTML) : titres, listes et liens gardés tels quels pour Google et les assistants IA. Anciens articles : paragraphes simples.
+  const content = isHtmlArticle(a.contenu) ? sanitizeArticleHtml(a.contenu) : paras.map(p => `<p>${esc(p.trim())}</p>`).join('');
+  const faq = isHtmlArticle(a.contenu) ? faqJsonLd(extractFaq(a.contenu)) : null;
+  const body = `<div id="root"><article style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;"><p><a href="/blog">Blog</a></p><h1>${esc(clean(a.titre))}</h1>${content}<p><a href="/client/auth-choice">Obtenir mon devis gratuit</a></p></article></div>`;
   let h = tpl;
   h = h.replace(/<title>.*?<\/title>/s, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta\s+name="title"\s+content="[^"]*"\s*\/>/s, `<meta name="title" content="${esc(title)}" />`);
@@ -35,7 +39,9 @@ function build(a) {
   h = h.replace(/<meta property="og:type" content="[^"]*"\s*\/>/, `<meta property="og:type" content="article" />`);
   h = h.replace(/<meta property="og:title" content="[^"]*"\s*\/>/, `<meta property="og:title" content="${esc(clean(a.titre))}" />`);
   h = h.replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${esc(desc)}" />`);
-  h = h.replace('</head>', `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>\n  </head>`);
+  // Mêmes identifiants que ceux posés par la page une fois chargée : elle remplace ces balises au lieu de les doubler.
+  const scripts = [['schema-article', ld], ['schema-faq', faq]].filter(([, x]) => x).map(([id, x]) => `  <script id="${id}" type="application/ld+json">${JSON.stringify(x).replace(/</g,'\\u003c')}</script>\n`).join('');
+  h = h.replace('</head>', `${scripts}  </head>`);
   h = h.replace('<div id="root"></div>', body);
   return h;
 }

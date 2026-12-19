@@ -3,8 +3,12 @@ export function parisDate(now = new Date()) {
 }
 export function expectedKinds(day) {
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
-  return [ ...([1, 3, 5].includes(weekday) ? ['article_client'] : [2, 4, 6].includes(weekday) ? ['article_mover'] : []), ...(weekday === 3 ? ['video_client'] : weekday === 0 ? ['video_mover'] : []) ];
+  // Vidéos automatiques en pause depuis le 19 décembre 2026 : seuls les posts sont attendus.
+  return [1, 3, 5].includes(weekday) ? ['article_client'] : [2, 4, 6].includes(weekday) ? ['article_mover'] : [];
 }
+// Objectif de l'agent SEO/GEO : 4 articles par jour.
+export const DAILY_ARTICLES = 4;
+export const WEEKLY_ARTICLES = DAILY_ARTICLES * 7;
 export function slotResult(rows, kind) {
   const row = rows.find(r => r.kind === kind);
   if (!row) return { status: 'warning', detail: 'Absent du Studio pour ce jour.' };
@@ -24,8 +28,8 @@ export function priorities(m, problems = []) {
   if (m.drafts > 0) out.push({ score: 80 + m.drafts, text: `${m.drafts} demande(s) inachevée(s) sur 7 jours : appeler ces personnes pour finir leur demande.` });
   if (m.requests === 0) out.push({ score: 75, text: 'Aucune demande complète sur 7 jours : vérifier le parcours de devis et la publicité avant tout nouveau contenu.' });
   if (m.calcRequests > 0 && m.calcQuoted === 0) out.push({ score: 60, text: `${m.calcRequests} demande(s) venues du calculateur, aucune n’a reçu de devis : les suivre en priorité.` });
-  if (m.articles != null && m.articles < 7) out.push({ score: 50, text: `Seulement ${m.articles} article(s) SEO/GEO publiés sur 7 jours (objectif 7) : relancer l’agent SEO.` });
-  if (m.studioPublished != null && m.studioExpected && m.studioPublished < m.studioExpected) out.push({ score: 45, text: `${m.studioPublished}/${m.studioExpected} articles et vidéos du Studio publiés sur 7 jours : compléter les manquants.` });
+  if (m.articles != null && m.articles < WEEKLY_ARTICLES - 8) out.push({ score: 50, text: `Seulement ${m.articles} article(s) SEO/GEO publiés sur 7 jours (objectif ${WEEKLY_ARTICLES}) : relancer l’agent SEO.` });
+  if (m.studioPublished != null && m.studioExpected && m.studioPublished < m.studioExpected) out.push({ score: 45, text: `${m.studioPublished}/${m.studioExpected} posts du Studio publiés sur 7 jours : compléter les manquants.` });
   if (!out.length) out.push({ score: 10, text: 'Aucune urgence mesurée : enrichir une page ville avec des conseils locaux et demander un avis Trustpilot aux clients réellement déménagés.' });
   const unknown = Object.entries(m).filter(([, v]) => v == null).map(([k]) => k);
   return { list: out.sort((a,b)=>b.score-a.score).slice(0,3).map(p=>p.text), unknown };

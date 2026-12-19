@@ -61,7 +61,7 @@ export default function AdminSeoReport() {
     return (
       <div className="bg-white rounded-2xl shadow p-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center gap-2"><Search className="w-6 h-6 text-blue-600" /> Rapport SEO</h2>
-        <p className="text-gray-600">Le premier rapport arrive lundi à 8 h. L'agent SEO publie 2 articles par semaine et vérifie chaque page vue par Google.</p>
+        <p className="text-gray-600">Le premier rapport arrive lundi à 8 h. L'agent SEO publie 4 articles par jour et vérifie chaque page vue par Google.</p>
       </div>
     );
   }

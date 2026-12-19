@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parisDate, expectedKinds, slotResult, escapeHtml, priorities } from './rules.mjs';
+import { parisDate, expectedKinds, slotResult, escapeHtml, priorities, DAILY_ARTICLES, WEEKLY_ARTICLES } from './rules.mjs';
 
 const day = parisDate();
 const site = 'https://www.trouvetondemenageur.fr';
@@ -65,17 +65,18 @@ await check('Studio marketing', async () => {
   const {data,error} = await sb.from('marketing_posts').select('kind,status,body,image_urls,video_url,published_at,fb_post_id,ig_media_id').eq('slot_date',day).limit(10);
   if (error) throw error;
   for (const kind of expectedKinds(day)) { const result=slotResult(data||[],kind); add(`Studio : ${kind}`,result.status,result.detail); }
-  if (!expectedKinds(day).some(k=>k.startsWith('video'))) add('Vidéo du jour','info','Pas de vidéo prévue aujourd’hui : mercredi et dimanche.');
+  add('Vidéos','info','Création automatique de vidéos en pause depuis le 19 décembre 2026 (économie de crédits) : le Studio ne publie que des posts.');
 });
-await check('Article quotidien SEO/GEO', async () => {
+await check('Articles du jour SEO/GEO', async () => {
   const since = new Date(Date.now()-36*3600000).toISOString();
-  const {data,error}=await sb.from('articles').select('slug,created_at').eq('statut','publie').gte('created_at',since).order('created_at',{ascending:false}).limit(20);
+  const {data,error}=await sb.from('articles').select('slug,created_at').eq('statut','publie').gte('created_at',since).order('created_at',{ascending:false}).limit(40);
   if (error) throw error;
-  const article=(data||[]).find(a=>parisDate(new Date(a.created_at))===day);
-  if (!article) { add('Article quotidien SEO/GEO','warning','Aucun article publié aujourd’hui confirmé.'); return; }
+  const todays=(data||[]).filter(a=>parisDate(new Date(a.created_at))===day);
+  const article=todays[0];
+  if (!article) { add('Articles du jour SEO/GEO','warning',`Aucun article publié aujourd’hui confirmé (objectif ${DAILY_ARTICLES}).`); return; }
   const response=await fetch(`${site}/blog/${encodeURIComponent(article.slug)}`,{signal:AbortSignal.timeout(15000)});
   const text=await response.text();
-  add('Article quotidien SEO/GEO',response.ok && text.includes(article.slug)?'ok':'warning',`Article enregistré aujourd’hui ; page /blog/${article.slug} : HTTP ${response.status}. Qualité et citation par les IA non garanties par ce contrôle.`);
+  add('Articles du jour SEO/GEO',response.ok && text.includes(article.slug) && todays.length>=DAILY_ARTICLES?'ok':'warning',`${todays.length}/${DAILY_ARTICLES} article(s) enregistré(s) aujourd’hui ; dernier contrôlé /blog/${article.slug} : HTTP ${response.status}. Qualité et citation par les IA non garanties par ce contrôle.`);
 });
 await check('Surveillance sécurité', async () => {
   const {data,error}=await sb.from('system_health_checks').select('status,checked_at,issues').order('checked_at',{ascending:false}).limit(1).maybeSingle();
@@ -109,12 +110,12 @@ try { const {count,error}=await sb.from('articles').select('slug',{count:'exact'
 try {
   const days=Array.from({length:7},(_,i)=>parisDate(new Date(Date.now()-i*86400000)));
   metrics.studioExpected=days.reduce((n,d)=>n+expectedKinds(d).length,0);
-  const {count,error}=await sb.from('marketing_posts').select('kind',{count:'exact',head:true}).in('slot_date',days).eq('status','published').in('kind',['article_client','article_mover','video_client','video_mover']); if(error) throw error; metrics.studioPublished=count;
+  const {count,error}=await sb.from('marketing_posts').select('kind',{count:'exact',head:true}).in('slot_date',days).eq('status','published').in('kind',['article_client','article_mover']); if(error) throw error; metrics.studioPublished=count;
 } catch {}
 const prio=priorities(metrics,problems);
 const advice=[...prio.list, ...(prio.unknown.length?[`Données non lisibles ce matin (${prio.unknown.join(', ')}) : priorités calculées sans elles.`]:[])];
 const fmt=v=>v==null?'non mesuré':v;
-const summary=`<h3>Bilan 7 jours</h3><ul><li>Articles SEO/GEO publiés : ${fmt(metrics.articles)} / 7</li><li>Studio (articles + vidéos) publiés : ${fmt(metrics.studioPublished)} / ${fmt(metrics.studioExpected)}</li><li>Demandes complètes : ${fmt(metrics.requests)} — sans devis après 48 h : ${fmt(metrics.unquoted)} — inachevées : ${fmt(metrics.drafts)}</li><li>Calculateur : ${fmt(metrics.calcRequests)} demande(s), ${fmt(metrics.calcQuoted)} avec devis</li></ul>`;
+const summary=`<h3>Bilan 7 jours</h3><ul><li>Articles SEO/GEO publiés : ${fmt(metrics.articles)} / ${WEEKLY_ARTICLES}</li><li>Posts du Studio publiés (vidéos en pause) : ${fmt(metrics.studioPublished)} / ${fmt(metrics.studioExpected)}</li><li>Demandes complètes : ${fmt(metrics.requests)} — sans devis après 48 h : ${fmt(metrics.unquoted)} — inachevées : ${fmt(metrics.drafts)}</li><li>Calculateur : ${fmt(metrics.calcRequests)} demande(s), ${fmt(metrics.calcQuoted)} avec devis</li></ul>`;
 const html=`<p>Contrôle du ${escapeHtml(day)}, prévu à 9 h, heure de Paris.</p><p><b>${problems.length ? `${problems.length} point(s) à vérifier` : 'Aucun problème détecté dans les contrôles réalisés'}</b></p><ul>${checks.map(c=>`<li><b>${escapeHtml(c.name)} — ${escapeHtml(c.status)}</b> : ${escapeHtml(c.detail)}</li>`).join('')}</ul>${summary}<h3>Vos 3 priorités du jour</h3><ol>${advice.map(a=>`<li>${escapeHtml(a)}</li>`).join('')}</ol><p>Les contrôles de connexion authentifiée, paiements réels, délivrabilité des autres emails et visibilité Meta ne sont pas couverts. Aucun paiement ni achat publicitaire n’a été déclenché.</p><p>L’équipe Trouve Ton Déménageur<br>www.trouvetondemenageur.fr</p>`;
 await mkdir('morning-report',{recursive:true});
 await writeFile('morning-report/report.json',JSON.stringify(report,null,2));

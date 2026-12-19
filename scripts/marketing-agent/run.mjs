@@ -2,7 +2,7 @@ import { openaiRequest } from "../agents/ai.mjs";
 // Agent marketing TrouveTonDemenageur — lancé chaque jour par GitHub Actions.
 // Planning (heure de Paris) :
 //   Lun/Mer/Ven : article CLIENT   — Mar/Jeu/Sam : article DÉMÉNAGEUR
-//   Mer : vidéo Reel (dernier article client) — Dim : vidéo Reel (dernier article déménageur)
+//   Vidéos Reel : en pause (voir VIDEO plus bas) — l'agent ne publie que des posts.
 // Chaque article part d'un vrai problème lu sur des forums/avis, et propose la solution
 // avec les fonctionnalités RÉELLES du site. Aucun chiffre, avis ou témoignage inventé.
 import { createClient } from "@supabase/supabase-js";
@@ -37,7 +37,9 @@ function parisNow() {
   return { date: `${g("year")}-${g("month")}-${g("day")}`, weekday: g("weekday") };
 }
 const PLAN = { Mon: "article_client", Tue: "article_mover", Wed: "article_client", Thu: "article_mover", Fri: "article_client", Sat: "article_mover", Sun: null };
-const VIDEO = { Wed: "video_client", Sun: "video_mover" };
+// Vidéos automatiques EN PAUSE depuis le 19 décembre 2026 (trop coûteuses en crédits) : l'agent ne crée que des posts.
+// Pour les rétablir : remettre { Wed: "video_client", Sun: "video_mover" }.
+const VIDEO = {};
 
 // ---------- OpenAI ----------
 const openai = (path, body, raw = false) => openaiRequest(path, body, raw);

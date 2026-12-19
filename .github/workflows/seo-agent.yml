@@ -2,7 +2,7 @@ name: Agent SEO (pages ville, articles de blog, rapport hebdo)
 
 on:
   schedule:
-    - cron: "0 5 * * *"   # tous les jours 6 h Paris (hiver) : article + rapport SEO/GEO
+    - cron: "0 5 * * *"   # tous les jours 6 h Paris (hiver) : 4 articles + rapport SEO/GEO
   workflow_dispatch:
     inputs:
       audience:
@@ -24,7 +24,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +38,9 @@ jobs:
       - name: Installer
         working-directory: scripts/seo-agent
         run: npm install --no-audit --no-fund --no-save @supabase/supabase-js@2 @lovable.dev/ai-gateway
-      - name: Écrire et publier l'article de blog
+      - name: Tests des sujets et de la mise en page
+        run: node --test scripts/seo-agent/topics.test.mjs scripts/blog-html.test.mjs
+      - name: Écrire et publier les 4 articles du jour
         if: github.event.inputs.skip_article != 'true'
         working-directory: scripts/seo-agent
         env:
