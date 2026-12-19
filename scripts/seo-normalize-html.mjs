@@ -46,7 +46,8 @@ for (const file of walk(DIST)) {
   if (ogUrl) html = setMeta(html, 'name', 'twitter:url', decode(ogUrl[1]));
   const ogImage = html.match(/<meta property="og:image" content="([^"]*)"/);
   if (ogImage) html = setMeta(html, 'name', 'twitter:image', decode(ogImage[1]));
-  if (file !== path.join(DIST, 'index.html')) html = dropHomeFaq(html);
+  // Le modèle porte d'anciennes questions ; chaque page, accueil compris, déclare les siennes lors du pré-rendu.
+  html = dropHomeFaq(html);
   fs.writeFileSync(file, html, 'utf-8');
   count++;
 }
