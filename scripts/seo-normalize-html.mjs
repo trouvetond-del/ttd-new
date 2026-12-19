@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fitDescription, fitTitle } from '../src/utils/seoText.mjs';
+import { dropHomeFaq } from './blog-html.mjs';
 
 const DIST = path.resolve(process.cwd(), 'dist');
 const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -45,6 +46,7 @@ for (const file of walk(DIST)) {
   if (ogUrl) html = setMeta(html, 'name', 'twitter:url', decode(ogUrl[1]));
   const ogImage = html.match(/<meta property="og:image" content="([^"]*)"/);
   if (ogImage) html = setMeta(html, 'name', 'twitter:image', decode(ogImage[1]));
+  if (file !== path.join(DIST, 'index.html')) html = dropHomeFaq(html);
   fs.writeFileSync(file, html, 'utf-8');
   count++;
 }

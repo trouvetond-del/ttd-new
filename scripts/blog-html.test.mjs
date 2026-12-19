@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeArticleHtml, extractFaq, faqJsonLd, isHtmlArticle } from './blog-html.mjs';
+import { sanitizeArticleHtml, extractFaq, faqJsonLd, isHtmlArticle, dropHomeFaq } from './blog-html.mjs';
 
 const article = `<p>Réponse directe.</p><h2>Combien ça coûte ?</h2><p>Cela <strong>dépend</strong> du volume.</p><ul><li>Volume</li></ul>
 <h2>Questions fréquentes</h2><h3>Faut-il un acompte ?</h3><p>Oui, il est sécurisé.</p><h3>Qui vérifie les pros ?</h3><p>La plateforme.</p><p>KBIS et assurance.</p>
@@ -31,4 +31,11 @@ test('an article without that section gets no question data', () => {
 test('older plain-text articles are recognised', () => {
   assert.equal(isHtmlArticle('## Titre\nTexte'), false);
   assert.equal(isHtmlArticle('<h2>Titre</h2>'), true);
+});
+test('the home page questions are removed from other pages, and only them', () => {
+  const page = `<head>\n    <!-- Structured Data - FAQ -->\n    <script type="application/ld+json">\n{"@type":"FAQPage","mainEntity":[]}\n    </script>\n  <script id="schema-faq" type="application/ld+json">{"@type":"FAQPage","mainEntity":[1]}</script>\n</head>`;
+  const out = dropHomeFaq(page);
+  assert.equal((out.match(/FAQPage/g) || []).length, 1);
+  assert.match(out, /id="schema-faq"/);
+  assert.equal(dropHomeFaq('<head></head>'), '<head></head>');
 });
