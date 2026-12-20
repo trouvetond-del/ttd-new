@@ -145,7 +145,7 @@ write('/about', {
 <h2>Notre mission</h2><p>Trouver un déménageur fiable prend du temps : appeler plusieurs entreprises, réexpliquer son besoin, comparer des devis qui ne contiennent pas les mêmes prestations. Avec TrouveTonDéménageur, vous décrivez votre déménagement une seule fois et vous recevez jusqu'à 3 devis comparables sous 24 h.</p>
 <h2>Notre engagement</h2>${verif}<p>Des photos avant et après le déménagement servent de preuve en cas de casse, et une personne de notre équipe reste joignable à chaque étape.</p>
 <h2>Pour les déménageurs</h2><p>Nous aidons aussi les entreprises de déménagement à trouver de nouveaux clients et à remplir leurs trajets retour, grâce à des demandes complètes et à des alertes de groupage quand plusieurs déménagements sont proches.</p>
-<h2>Informations légales</h2><p>TROUVE TON DEMENAGEUR SAS — SIRET 101 378 248 00013 — 60 rue François Ier, 75008 Paris. Président : Heikel Nachi. <a href="https://www.societe.com/societe/trouve-ton-demenageur-101378248.html" rel="noopener">Voir la fiche Societe.com</a>.</p>${contact}`,
+<h2>Informations légales</h2><p>TROUVE TON DEMENAGEUR SAS — SIRET 101 378 248 00013 — 60 rue François Ier, 75008 Paris. <a href="https://www.societe.com/societe/trouve-ton-demenageur-101378248.html" rel="noopener">Voir la fiche Societe.com</a>.</p>${contact}`,
 });
 
 // --- Contact ---

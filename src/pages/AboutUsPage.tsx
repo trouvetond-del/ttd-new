@@ -107,7 +107,6 @@ export function AboutUsPage() {
               </p>
               <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                 <div><dt className="text-gray-500">Raison sociale</dt><dd className="font-semibold text-gray-900">TROUVE TON DEMENAGEUR (SAS)</dd></div>
-                <div><dt className="text-gray-500">Président</dt><dd className="font-semibold text-gray-900">Heikel Nachi</dd></div>
                 <div><dt className="text-gray-500">SIREN</dt><dd className="font-semibold text-gray-900">101 378 248</dd></div>
                 <div><dt className="text-gray-500">SIRET (siège)</dt><dd className="font-semibold text-gray-900">101 378 248 00013</dd></div>
                 <div><dt className="text-gray-500">TVA intracommunautaire</dt><dd className="font-semibold text-gray-900">FR83101378248</dd></div>
