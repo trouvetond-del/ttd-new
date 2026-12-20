@@ -50,7 +50,7 @@ export default function AdminSystemSettings({ adminRole = '' }: { adminRole?: st
     guarantee_enabled: false,
     guarantee_rate: 10,
     markup_multiplier: 1.15,
-    export_password: 'Adminttd@Heikel',
+    export_password: '',
     notifications: {
       new_movers: true,
       new_payments: true,
@@ -81,7 +81,7 @@ export default function AdminSystemSettings({ adminRole = '' }: { adminRole?: st
       if (platformSettings) {
         setSettings({
           ...settings,
-          export_password: platformSettings.export_password || 'Adminttd@Heikel',
+          export_password: platformSettings.export_password || '',
         });
       }
     } catch (error) {

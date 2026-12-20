@@ -222,7 +222,8 @@ export default function AdminClientProspects() {
 
     // Fetch export password from platform_settings
     const { data: settings } = await supabase.from('platform_settings').select('export_password').single();
-    const exportPwd = settings?.export_password || 'Adminttd@Heikel';
+    const exportPwd = settings?.export_password;
+    if (!exportPwd) { showToast("Définissez d'abord le mot de passe d'export dans Paramètres", 'error'); return; }
     if (pwd !== exportPwd) { showToast('Mot de passe incorrect', 'error'); return; }
     const source = onlySelected && selectedIds.size > 0
       ? filteredProspects.filter(p => selectedIds.has(p.id))

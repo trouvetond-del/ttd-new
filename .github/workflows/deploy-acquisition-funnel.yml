@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun test scripts/partial-lead-sequence.test.ts scripts/volume-calculator.test.ts scripts/ad-cost.test.ts
+      - run: bun test scripts/partial-lead-sequence.test.ts scripts/volume-calculator.test.ts scripts/ad-cost.test.ts scripts/no-founder-name.test.ts
       - env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |

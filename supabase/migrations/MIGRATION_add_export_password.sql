@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS platform_settings (
   id INTEGER PRIMARY KEY DEFAULT 1,
-  export_password TEXT DEFAULT 'Adminttd@Heikel',
+  export_password TEXT,
   CONSTRAINT single_row CHECK (id = 1)
 );
 
