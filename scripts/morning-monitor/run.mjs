@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { parisDate, expectedKinds, slotResult, escapeHtml, priorities, DAILY_ARTICLES, WEEKLY_ARTICLES } from './rules.mjs';
+import { parisDate, expectedKinds, slotResult, completePosts, escapeHtml, priorities, DAILY_ARTICLES, WEEKLY_ARTICLES } from './rules.mjs';
 
 const day = parisDate();
 const site = 'https://www.trouvetondemenageur.fr';
@@ -62,9 +62,15 @@ await check('Agents GitHub', async () => {
   }
 });
 await check('Studio marketing', async () => {
-  const {data,error} = await sb.from('marketing_posts').select('kind,status,body,image_urls,video_url,published_at,fb_post_id,ig_media_id').eq('slot_date',day).limit(10);
+  // À 9 h, seul le premier post du jour est dû : la journée complète se juge sur la veille.
+  const before=parisDate(new Date(Date.now()-86400000));
+  const {data,error} = await sb.from('marketing_posts').select('slot_date,kind,status,body,image_urls,video_url,published_at,fb_post_id,ig_media_id').in('slot_date',[day,before]).limit(40);
   if (error) throw error;
-  for (const kind of expectedKinds(day)) { const result=slotResult(data||[],kind); add(`Studio : ${kind}`,result.status,result.detail); }
+  const today=(data||[]).filter(r=>r.slot_date===day), past=(data||[]).filter(r=>r.slot_date===before);
+  const first=expectedKinds(day)[0];
+  if (first) { const result=slotResult(today,first); add('Studio : premier post du jour',result.status,result.detail); }
+  const due=expectedKinds(before).length, done=completePosts(past);
+  if (due) add('Studio : posts de la veille',done>=due?'ok':'warning',`${done}/${due} posts complets publiés sur Facebook/Instagram hier.`);
   add('Vidéos','info','Création automatique de vidéos en pause depuis le 19 décembre 2026 (économie de crédits) : le Studio ne publie que des posts.');
 });
 await check('Articles du jour SEO/GEO', async () => {
@@ -108,7 +114,7 @@ try {
 } catch { metrics.requests=metrics.unquoted=metrics.drafts=metrics.calcRequests=metrics.calcQuoted=null; }
 try { const {count,error}=await sb.from('articles').select('slug',{count:'exact',head:true}).eq('statut','publie').gte('created_at',week); if(error) throw error; metrics.articles=count; } catch {}
 try {
-  const days=Array.from({length:7},(_,i)=>parisDate(new Date(Date.now()-i*86400000)));
+  const days=Array.from({length:7},(_,i)=>parisDate(new Date(Date.now()-(i+1)*86400000)));
   metrics.studioExpected=days.reduce((n,d)=>n+expectedKinds(d).length,0);
   const {count,error}=await sb.from('marketing_posts').select('kind',{count:'exact',head:true}).in('slot_date',days).eq('status','published').in('kind',['article_client','article_mover']); if(error) throw error; metrics.studioPublished=count;
 } catch {}

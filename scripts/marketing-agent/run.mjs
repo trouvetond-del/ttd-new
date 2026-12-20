@@ -1,7 +1,7 @@
 import { openaiRequest } from "../agents/ai.mjs";
 // Agent marketing TrouveTonDemenageur — lancé chaque jour par GitHub Actions.
 // Planning (heure de Paris) :
-//   Lun/Mer/Ven : article CLIENT   — Mar/Jeu/Sam : article DÉMÉNAGEUR
+//   4 posts par jour, tous les jours : 3 CLIENT + 1 DÉMÉNAGEUR, étalés à 8 h, 11 h, 14 h et 17 h (voir plan.mjs).
 //   Vidéos Reel : en pause (voir VIDEO plus bas) — l'agent ne publie que des posts.
 // Chaque article part d'un vrai problème lu sur des forums/avis, et propose la solution
 // avec les fonctionnalités RÉELLES du site. Aucun chiffre, avis ou témoignage inventé.
@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { buildVideo, loadVoiceConfig } from "./media.mjs";
 import { generateImage } from "./openai-image.mjs";
 import { shareLinkedIn } from "./linkedin.mjs";
+import { DAILY_PLAN, dueSlots } from "./plan.mjs";
 
 const SITE = "https://www.trouvetondemenageur.fr";
 const GRAPH = "https://graph.facebook.com/v21.0";
@@ -32,11 +33,10 @@ const RULES = `Règles absolues : français naturel ; aucun chiffre, statistique
 
 // ---------- Planning ----------
 function parisNow() {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" }).formatToParts(new Date());
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
   const g = (t) => p.find((x) => x.type === t).value;
-  return { date: `${g("year")}-${g("month")}-${g("day")}`, weekday: g("weekday") };
+  return { date: `${g("year")}-${g("month")}-${g("day")}`, weekday: g("weekday"), hour: Number(g("hour")) };
 }
-const PLAN = { Mon: "article_client", Tue: "article_mover", Wed: "article_client", Thu: "article_mover", Fri: "article_client", Sat: "article_mover", Sun: null };
 // Vidéos automatiques EN PAUSE depuis le 19 décembre 2026 (trop coûteuses en crédits) : l'agent ne crée que des posts.
 // Pour les rétablir : remettre { Wed: "video_client", Sun: "video_mover" }.
 const VIDEO = {};
@@ -177,18 +177,20 @@ async function notifyAdmins(title, message) {
 }
 
 // ---------- Tâches ----------
-async function claim(slot, kind, audience) {
-  const { data: existing } = await sb.from("marketing_posts").select("id,status").eq("slot_date", slot).eq("kind", kind).maybeSingle();
-  if (existing?.status === "published") { console.log(`${kind} du ${slot} déjà publié, rien à faire.`); return null; }
-  if (existing) return existing.id;
-  const { data, error } = await sb.from("marketing_posts").insert({ slot_date: slot, kind, audience }).select("id").single();
+async function claim(slot, kind, audience, no = 1) {
+  const { data: rows, error: readError } = await sb.from("marketing_posts").select("id,status").eq("slot_date", slot).eq("kind", kind).eq("slot_no", no).order("created_at", { ascending: true });
+  if (readError) throw new Error(`Base : ${readError.message}`);
+  if (rows?.some((r) => r.status === "published")) { console.log(`${kind} n°${no} du ${slot} déjà publié, rien à faire.`); return null; }
+  if (rows?.length) return rows[0].id;
+  const { data, error } = await sb.from("marketing_posts").insert({ slot_date: slot, kind, audience, slot_no: no }).select("id").single();
   if (error) throw new Error(`Base : ${error.message}`);
   return data.id;
 }
 
-async function doArticle(slot, kind, audience) {
-  const id = await claim(slot, kind, audience); if (!id) return;
-  const { data: past } = await sb.from("marketing_posts").select("topic").eq("audience", audience).not("topic", "is", null).order("created_at", { ascending: false }).limit(30);
+async function doArticle(slot, kind, audience, no = 1) {
+  const id = await claim(slot, kind, audience, no); if (!id) return;
+  current = id;
+  const { data: past } = await sb.from("marketing_posts").select("topic").eq("audience", audience).not("topic", "is", null).order("created_at", { ascending: false }).limit(90);
   const r = await research(audience, (past ?? []).map((p) => p.topic));
   const a = await writeArticle(audience, r.notes);
   if (!a.article.includes("trouvetondemenageur.fr")) a.article += `\n\n👉 ${SITE}`;
@@ -204,6 +206,7 @@ async function doVideo(slot, kind, audience) {
   const { data: src } = await sb.from("marketing_posts").select("id,title,body").eq("audience", audience).like("kind", "article_%").eq("status", "published").order("published_at", { ascending: false }).limit(1).maybeSingle();
   if (!src) { console.log(`Pas encore d'article ${audience} publié : vidéo reportée.`); return; }
   const id = await claim(slot, kind, audience); if (!id) return;
+  current = id;
   const s = await writeVideoScript(src);
   let caption = s.caption.includes("trouvetondemenageur.fr") ? s.caption : `${s.caption}\n\n👉 ${SITE}`;
   const v = await makeVideo(slot, kind, s.scenes);
@@ -214,20 +217,26 @@ async function doVideo(slot, kind, audience) {
   console.log(`Reel publié à partir de : ${src.title}`);
 }
 
-const { date, weekday } = parisNow();
-const tasks = process.env.FORCE_KIND ? [process.env.FORCE_KIND] : [PLAN[weekday], VIDEO[weekday]].filter(Boolean);
+const { date, weekday, hour } = parisNow();
+// Un lancement forcé prend le premier créneau du jour encore libre pour ce type.
+const tasks = process.env.FORCE_KIND
+  ? [DAILY_PLAN.find((s) => s.kind === process.env.FORCE_KIND) ?? { kind: process.env.FORCE_KIND, no: 1 }]
+  : [...dueSlots(hour), ...(VIDEO[weekday] ? [{ kind: VIDEO[weekday], no: 1 }] : [])];
+if (!tasks.length) console.log(`Aucun post prévu avant ${DAILY_PLAN[0].hour} h (heure de Paris).`);
 let failed = false;
-for (const kind of tasks) {
+let current = null;
+for (const { kind, no } of tasks) {
+  current = null;
   const audience = kind.endsWith("client") ? "client" : "mover";
   try {
-    if (kind.startsWith("article")) await doArticle(date, kind, audience);
+    if (kind.startsWith("article")) await doArticle(date, kind, audience, no);
     else await doVideo(date, kind, audience);
   } catch (e) {
     failed = true;
     const msg = String(e?.message ?? e);
     console.error(kind, msg);
-    await sb.from("marketing_posts").update({ status: "failed", error: msg.slice(0, 2000) }).eq("slot_date", date).eq("kind", kind);
-    await notifyAdmins("Agent marketing : publication échouée", `${kind} du ${date} : ${msg}`);
+    if (current) await sb.from("marketing_posts").update({ status: "failed", error: msg.slice(0, 2000) }).eq("id", current);
+    await notifyAdmins("Agent marketing : publication échouée", `${kind} n°${no} du ${date} : ${msg}`);
     if (/Meta .*\[(400|401|403)\]/.test(msg) && /OAuth|token|permission/i.test(msg)) break; // jeton Meta invalide : on arrête la journée
   }
 }

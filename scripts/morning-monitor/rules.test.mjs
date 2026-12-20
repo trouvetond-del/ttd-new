@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parisDate, expectedKinds, slotResult, DAILY_ARTICLES, WEEKLY_ARTICLES } from './rules.mjs';
+import { parisDate, expectedKinds, slotResult, completePosts, DAILY_POSTS, DAILY_ARTICLES, WEEKLY_ARTICLES } from './rules.mjs';
 test('Paris date respects winter and summer local day', () => {
   assert.equal(parisDate(new Date('2026-11-04T23:30:00Z')), '2026-11-05');
   assert.equal(parisDate(new Date('2026-07-04T22:30:00Z')), '2026-07-05');
@@ -33,4 +33,11 @@ test('failed checks come first, then quote requests without any quote', () => {
 test('missing data is listed as unknown, never invented', () => {
   const r = priorities({requests:3,unquoted:0,drafts:0,calcRequests:0,calcQuoted:0,articles:null,studioPublished:null,studioExpected:8});
   assert.deepEqual(r.unknown, ['articles','studioPublished']);
+});
+test('four Studio posts a day are expected from 20 December 2026', () => {
+  assert.equal(DAILY_POSTS, 4);
+  assert.deepEqual(expectedKinds('2026-12-20'), ['article_client', 'article_mover', 'article_client', 'article_client']);
+  assert.equal(expectedKinds('2026-12-19').length, 1);
+  const ok = { kind:'article_client', status:'published', body:'x', image_urls:['u'], published_at:'2026-12-20T08:00:00Z', fb_post_id:'1', ig_media_id:'2' };
+  assert.equal(completePosts([ok, { ...ok, kind:'article_mover' }, { ...ok, status:'failed' }, { ...ok, ig_media_id:null }]), 2);
 });

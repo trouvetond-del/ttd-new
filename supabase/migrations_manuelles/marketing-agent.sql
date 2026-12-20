@@ -31,3 +31,15 @@ GRANT ALL ON public.marketing_posts TO service_role;
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('marketing-media', 'marketing-media', true)
 ON CONFLICT (id) DO UPDATE SET public = true;
+
+-- 20 décembre 2026 : 4 posts par jour. Plusieurs posts du même type le même jour, distingués par leur numéro.
+ALTER TABLE public.marketing_posts ADD COLUMN IF NOT EXISTS slot_no smallint NOT NULL DEFAULT 1;
+ALTER TABLE public.marketing_posts DROP CONSTRAINT IF EXISTS marketing_posts_slot_date_kind_key;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.marketing_posts GROUP BY slot_date, kind, slot_no HAVING count(*) > 1) THEN
+    RAISE NOTICE 'marketing_posts : doublons historiques, index unique non créé';
+  ELSE
+    CREATE UNIQUE INDEX IF NOT EXISTS marketing_posts_slot_unique ON public.marketing_posts (slot_date, kind, slot_no);
+  END IF;
+END $$;

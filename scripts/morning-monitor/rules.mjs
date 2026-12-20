@@ -1,7 +1,11 @@
 export function parisDate(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
+// Posts du Studio : 4 par jour depuis le 20 décembre 2026 (3 clients, 1 déménageur), 6 par semaine avant.
+export const DAILY_POSTS = 4;
+export const POSTS_X4_SINCE = '2026-12-20';
 export function expectedKinds(day) {
+  if (day >= POSTS_X4_SINCE) return ['article_client', 'article_mover', 'article_client', 'article_client'];
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
   // Vidéos automatiques en pause depuis le 19 décembre 2026 : seuls les posts sont attendus.
   return [1, 3, 5].includes(weekday) ? ['article_client'] : [2, 4, 6].includes(weekday) ? ['article_mover'] : [];
@@ -9,6 +13,8 @@ export function expectedKinds(day) {
 // Objectif de l'agent SEO/GEO : 4 articles par jour.
 export const DAILY_ARTICLES = 4;
 export const WEEKLY_ARTICLES = DAILY_ARTICLES * 7;
+// Nombre de posts complets et publiés parmi les lignes d'une journée.
+export const completePosts = rows => rows.filter(r => r.kind?.startsWith('article_') && slotResult([r], r.kind).status === 'ok').length;
 export function slotResult(rows, kind) {
   const row = rows.find(r => r.kind === kind);
   if (!row) return { status: 'warning', detail: 'Absent du Studio pour ce jour.' };
