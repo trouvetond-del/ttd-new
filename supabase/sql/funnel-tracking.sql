@@ -3,6 +3,7 @@ ALTER TABLE public.partial_leads ADD COLUMN IF NOT EXISTS consent_at timestamptz
 -- New mover pre-leads require company, valid SIRET and contact, not the manager's surname.
 ALTER TABLE public.partial_leads DROP CONSTRAINT IF EXISTS partial_leads_min_fields;
 ALTER TABLE public.partial_leads ADD CONSTRAINT partial_leads_min_fields CHECK ((lead_type='client' AND email IS NOT NULL AND phone IS NOT NULL) OR (lead_type='mover' AND company_name IS NOT NULL AND siret IS NOT NULL)) NOT VALID;
+REVOKE SELECT ON public.partial_leads FROM PUBLIC,anon;
 GRANT SELECT ON public.partial_leads TO authenticated;
 DROP POLICY IF EXISTS admins_read_partial_leads ON public.partial_leads;
 CREATE POLICY admins_read_partial_leads ON public.partial_leads FOR SELECT TO authenticated USING(EXISTS(SELECT 1 FROM public.admins a WHERE a.user_id=(SELECT auth.uid())));
