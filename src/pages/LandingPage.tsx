@@ -1,4 +1,3 @@
-import { LeadStart } from '../components/LeadStart';
 import { Truck, LogIn, CheckCircle, ArrowRight, Phone, Mail, MessageCircle, Instagram, Youtube, Lightbulb, Search, Menu, X } from 'lucide-react';
 import { SupportChat } from '../components/SupportChat';
 import { useState, useRef, useEffect } from 'react';
@@ -125,7 +124,16 @@ export function LandingPage() {
               Trouvez votre déménageur partout en France. Des devis à comparer, des interlocuteurs humains qui vous accompagnent et un arbitrage en cas de difficulté.
             </p>
 
-            <div className="mb-8"><LeadStart source="accueil" /><a href="/devis-rapide" className="mt-3 block text-center font-semibold text-white underline">Pas le temps ? Demander un rappel rapide</a></div>
+            <div className="flex justify-center mb-12 animate-fadeInUp" style={{ animationDelay: '0.4s' }}>
+              <button
+                onClick={() => navigate('/client/quote')}
+                className="group relative overflow-hidden bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-500 text-white px-14 py-6 rounded-2xl font-bold text-xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center justify-center space-x-3 shadow-2xl hover:shadow-emerald-500/50"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <span className="relative">Obtenir mes devis gratuits</span>
+                <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform relative" />
+              </button>
+            </div>
 
             <p className="text-center text-blue-100/90 text-sm font-medium mb-4 animate-fadeInUp" style={{ animationDelay: '0.6s' }}>
               Gratuit, sans engagement, jusqu’à 3 devis selon les disponibilités
