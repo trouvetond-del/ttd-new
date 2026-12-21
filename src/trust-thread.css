@@ -88,11 +88,6 @@
 .tb-brand-text { position: relative; display: flex; flex-direction: column; line-height: 1.05; font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
 .tb-blue { color: var(--tb-blue); } .tb-green { color: var(--tb-green); }
 .tb-check { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--tb-green); box-shadow: 0 4px 12px rgba(22,163,74,.5); transform: scale(0); }
-.tb-road { overflow: clip; position: relative; height: 96px; margin-top: 2.25rem; }
-.tb-asphalt { position: absolute; left: 6%; right: 6%; bottom: 8px; height: 16px; border-radius: 10px; background: linear-gradient(180deg, #334155, #1e293b); overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,.35); }
-.tb-dashes { position: absolute; inset: 7px -40px auto; height: 2px; background: repeating-linear-gradient(90deg, #fbbf24 0 18px, transparent 18px 36px); }
-.tb-truck { position: absolute; bottom: 14px; left: 78%; filter: drop-shadow(0 6px 10px rgba(15,23,42,.18)); }
-.tb-wheel { transform-box: view-box; }
 @property --tb-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @media (prefers-reduced-motion: no-preference) {
   .trust-revealed .tb-ring { animation: tb-spin 6s linear infinite; }
@@ -103,10 +98,6 @@
   .trust-revealed .tb-wave { animation: tb-wave 8s ease-out infinite; }
   .trust-revealed .tb-check { animation: tb-check 8s ease infinite; }
   .trust-revealed .tb-brand { animation: tb-pop 8s ease infinite; }
-  .trust-revealed .tb-truck { animation: tb-drive 8s cubic-bezier(.45,0,.25,1) infinite; }
-  .trust-revealed .tb-wheel { animation: tb-roll .5s linear infinite; }
-  .trust-revealed .tb-dashes { animation: tb-dash .6s linear infinite; }
-  .trust-revealed .tb-headlight { animation: tb-light 1.2s ease-in-out infinite; }
   .is-paused .tb-stage * { animation-play-state: paused !important; }
 }
 @keyframes tb-spin { to { --tb-angle: 360deg; } }
@@ -117,12 +108,7 @@
 @keyframes tb-wave { 0%, 24% { opacity: 0; transform: scale(1); } 26% { opacity: .8; } 40%, 100% { opacity: 0; transform: scale(1.35); } }
 @keyframes tb-pop { 0%, 23%, 34%, 100% { transform: scale(1); } 27% { transform: scale(1.06); } }
 @keyframes tb-check { 0%, 25% { transform: scale(0); } 30% { transform: scale(1.2); } 33%, 92% { transform: scale(1); } 100% { transform: scale(0); } }
-@keyframes tb-drive { 0%, 58% { left: 78%; opacity: 0; } 62% { left: 76%; opacity: 1; } 94% { left: 6%; opacity: 1; } 100% { left: 6%; opacity: 0; } }
-@keyframes tb-roll { to { transform: rotate(-360deg); } }
-@keyframes tb-dash { to { transform: translateX(36px); } }
-@keyframes tb-light { 50% { opacity: .5; } }
 @media (max-width: 760px) {
   .tb-row { grid-template-columns: 1fr; gap: 1.75rem; }
   .tb-link { display: none; }
-  .tb-truck svg { width: 110px; height: 55px; }
 }
