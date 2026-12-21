@@ -1,7 +1,7 @@
 import { FurnitureLiftBadge } from '../MoverEquipment';
 import { ownsFurnitureLift, serviceLabel } from '../../lib/moverServices';
 import { useState, useEffect } from 'react';
-import { X, Download, Edit2, Save, Truck, Mail, Phone, Calendar, MapPin, FileText, CheckCircle, Award, Package, Euro, Eye, Check, XCircle, AlertTriangle, RefreshCw, Upload, Plus, Landmark, Clock } from 'lucide-react';
+import { X, Download, Edit2, Save, Truck, Mail, Phone, Calendar, MapPin, FileText, CheckCircle, Award, Euro, Eye, Check, XCircle, AlertTriangle, RefreshCw, Upload, Plus, Landmark, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { showToast } from '../../utils/toast';
 import { isMoverQualified } from '../../lib/moverQualification';
@@ -59,6 +59,7 @@ interface Truck {
 }
 
 interface Document {
+  document_name?: string;
   id: string;
   document_type: string;
   document_url: string;
@@ -327,7 +328,7 @@ export default function MoverDetailModal({ moverId, onClose, onUpdate }: MoverDe
       driver_license: 'Permis de conduire',
       technical_control: 'Contrôle technique',
       transport_license: 'Licence de transport',
-      urssaf: 'Attestation URSSAF',
+      urssaf: 'Attestation URSSAF', cargo_insurance: 'Assurance des biens transportés', transport_register: 'Registre des transporteurs',
       bank_details: 'RIB / Relevé bancaire',
       other: 'Autre',
     };

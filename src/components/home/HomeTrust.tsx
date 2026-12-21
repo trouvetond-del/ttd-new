@@ -73,7 +73,7 @@ export function HomeTrustReasons() {
       <div className="trust-reasons-heading"><h2 id="trust-reasons-title">Pourquoi nous faire <span className="gradient-text">confiance</span></h2><p>Gratuit, sans engagement.</p></div>
       <ul className="trust-reasons-list">
         <li className="trust-reason"><ShieldCheck size={32} strokeWidth={1.5} aria-hidden="true" /><div><h3>Déménageurs vérifiés</h3><p>KBIS, assurance et URSSAF contrôlés.</p></div></li>
-        <li className="trust-reason"><FileCheck size={32} strokeWidth={1.5} aria-hidden="true" /><div><h3>Jusqu’à 3 devis sous 24 h</h3><p>Vous comparez, vous choisissez.</p></div></li>
+        <li className="trust-reason"><FileCheck size={32} strokeWidth={1.5} aria-hidden="true" /><div><h3>Jusqu’à 3 devis à comparer</h3><p>Selon les disponibilités. Vous choisissez.</p></div></li>
         <li className="trust-reason"><MessageCircle size={32} strokeWidth={1.5} aria-hidden="true" /><div><h3>Retrouvez-nous sur Trustpilot</h3><a className="trust-review-link" href="https://fr.trustpilot.com/review/trouvetondemenageur.fr" target="_blank" rel="noopener noreferrer">Voir notre page<ArrowUpRight size={17} aria-hidden="true" /></a></div></li>
       </ul>
     </div>

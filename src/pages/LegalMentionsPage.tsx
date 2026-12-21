@@ -1,10 +1,9 @@
-import { ArrowLeft, ChevronDown, Phone } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { ArrowLeft, Phone } from 'lucide-react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function LegalMentionsPage() {
   const navigate = useNavigate();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   const sections = [
@@ -25,8 +24,7 @@ export default function LegalMentionsPage() {
           <div className="text-center mb-12"><h1 className="text-4xl font-extrabold text-gray-900 mb-3">Mentions Légales</h1><p className="text-lg text-gray-500">www.trouvetondemenageur.fr</p></div>
           <div className="space-y-3">
             {sections.map((section, index) => {
-              const isOpen = openIndex === index;
-              return (<div key={index} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"><button onClick={() => setOpenIndex(isOpen ? null : index)} className="w-full px-8 py-6 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"><span className="text-lg font-semibold text-gray-900 pr-4">{section.title}</span><ChevronDown className={`w-6 h-6 text-gray-400 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} /></button>{isOpen && <div className="px-8 pb-6 text-gray-700 leading-relaxed">{section.content}</div>}</div>);
+              return <details key={index} className="rounded-2xl border bg-white"><summary className="cursor-pointer px-4 py-5 text-lg font-semibold">{section.title}</summary><div className="px-4 pb-6 leading-relaxed text-gray-700">{section.content}</div></details>;
             })}
           </div>
           <div className="mt-16 bg-gradient-to-br from-blue-900 to-slate-900 rounded-3xl p-12 text-white text-center"><h2 className="text-3xl font-bold mb-4">Une question ?</h2><p className="text-xl text-blue-100 mb-8">Notre équipe support est là pour vous aider</p><div className="flex flex-col sm:flex-row gap-4 justify-center items-center"><a href="mailto:support@trouvetondemenageur.fr" className="bg-white text-blue-600 px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all duration-300 transform hover:scale-105">support@trouvetondemenageur.fr</a><a href="tel:0189707881" className="flex items-center gap-3 bg-blue-700 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-600 transition-all duration-300 transform hover:scale-105 border border-blue-500"><Phone className="w-5 h-5" />01 89 70 78 81</a></div></div>

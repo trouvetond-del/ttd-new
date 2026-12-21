@@ -1,3 +1,4 @@
+import AdminFunnelTracking from './AdminFunnelTracking';
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import AdminCalculatorConversion from './AdminCalculatorConversion';
@@ -41,7 +42,7 @@ export default function AdminAnalyticsDashboard({ adminRole = '' }: AdminAnalyti
         { data: quoteRequests },
         { data: quotes },
         { data: payments },
-        { data: users },
+        {},
         { data: movers },
       ] = await Promise.all([
         supabase.from('quote_requests').select('*').is('deleted_at', null),
@@ -175,6 +176,7 @@ export default function AdminAnalyticsDashboard({ adminRole = '' }: AdminAnalyti
 
   return (
     <div className="space-y-6">
+      <AdminFunnelTracking />
       <AdminAdCostPerRequest />
       <AdminCalculatorConversion />
       <div className="flex items-center justify-between">

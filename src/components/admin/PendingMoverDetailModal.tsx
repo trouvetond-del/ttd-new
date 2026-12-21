@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, AlertTriangle, CheckCircle, XCircle, FileText, Calendar, Building, User, Phone, Mail, MapPin, Truck, Shield, Download, ExternalLink, Edit, Clock, Landmark } from 'lucide-react';
+import { X, AlertTriangle, CheckCircle, XCircle, FileText, Calendar, Building, User, Mail, MapPin, Truck, Download, ExternalLink, Edit, Clock, Landmark } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { showToast } from '../../utils/toast';
 import { MoverEditModal } from './MoverEditModal';
@@ -374,26 +374,6 @@ export function PendingMoverDetailModal({ moverId, onClose, onStatusUpdate }: Pe
       showToast('Erreur lors de la suppression', 'error');
     } finally {
       setProcessingAction(false);
-    }
-  };
-
-  const getDocumentStatus = (expirationDate?: string, verificationStatus?: string) => {
-    if (verificationStatus === 'pending') {
-      return { status: 'pending', label: 'En cours d\'examen', color: 'text-yellow-600' };
-    }
-
-    if (!expirationDate) return { status: 'warning', label: 'Date non renseignée', color: 'text-yellow-600' };
-
-    const today = new Date();
-    const expDate = new Date(expirationDate);
-    const daysUntil = Math.floor((expDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (daysUntil < 0) {
-      return { status: 'expired', label: 'EXPIRÉ', color: 'text-red-600' };
-    } else if (daysUntil < 30) {
-      return { status: 'expiring', label: `Expire dans ${daysUntil} jours`, color: 'text-orange-600' };
-    } else {
-      return { status: 'valid', label: `Valide jusqu'au ${new Date(expirationDate).toLocaleDateString()}`, color: 'text-green-600' };
     }
   };
 
@@ -910,6 +890,9 @@ export function PendingMoverDetailModal({ moverId, onClose, onStatusUpdate }: Pe
                 );
               })()}
 
+              {([['cargo_insurance','Assurance des biens transportés'],['transport_register','Registre des transporteurs']] as const).map(([type,label])=>{
+                const doc=getDocumentsByType(type)[0];return <div key={type} className="rounded-lg border p-4"><p className="font-medium">{label}</p>{doc?<><p className="text-sm text-gray-600">{doc.expiration_date?`Fin de validité : ${new Date(doc.expiration_date).toLocaleDateString('fr-FR')}`:'Date non renseignée'}</p><button className="text-blue-700 underline" onClick={()=>viewDocument(doc.document_url)}>Visualiser</button></>:<p className="text-red-700">Document manquant avant validation</p>}</div>
+              })}
               {/* RIB / Relevé bancaire */}
               {(() => {
                 const bankDoc = getDocumentsByType('bank_details')[0];

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
-import { AlertTriangle, CheckCircle, Clock, FileText, Calendar, TrendingUp } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, Calendar, TrendingUp } from 'lucide-react';
 import { showToast } from '../../utils/toast';
 import { useNavigate } from 'react-router-dom';
 
@@ -12,9 +12,8 @@ interface VerificationStats {
   needsReview: number;
 }
 
-const DOC_LABELS: Record<string, string> = { kbis: 'KBIS', urssaf: 'Attestation URSSAF', insurance: 'Assurance', identity: "Pièce d'identité", transport_license: 'Licence de transport' };
+const DOC_LABELS: Record<string, string> = { kbis: 'KBIS', urssaf: 'Attestation URSSAF', cargo_insurance: 'Assurance des biens transportés', transport_register: 'Registre des transporteurs', insurance: 'Assurance', identity: "Pièce d'identité", transport_license: 'Licence de transport' };
 const docLabel = (t: string) => DOC_LABELS[t] ?? t;
-const daysText = (n: number) => n < 0 ? `expiré depuis ${-n} jour(s)` : `expire dans ${n} jour(s)`;
 
 const AdminVerificationAlerts: React.FC = () => {
   const [stats, setStats] = useState<VerificationStats>({

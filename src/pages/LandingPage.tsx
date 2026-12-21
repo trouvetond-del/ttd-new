@@ -1,6 +1,6 @@
-import { Truck, LogIn, ShieldCheck, Camera, FileCheck, CheckCircle, ArrowRight, Star, Zap, Phone, Mail, MessageCircle, Instagram, Youtube, Users, Building2, ChevronRight, Lightbulb, Search, Menu, X } from 'lucide-react';
+import { LeadStart } from '../components/LeadStart';
+import { Truck, LogIn, CheckCircle, ArrowRight, Phone, Mail, MessageCircle, Instagram, Youtube, Lightbulb, Search, Menu, X } from 'lucide-react';
 import { SupportChat } from '../components/SupportChat';
-import { Logo } from '../components/Logo';
 import { useState, useRef, useEffect } from 'react';
 import cityLinks from '../data/city-links.json';
 import { supabase } from '../lib/supabase';
@@ -125,19 +125,10 @@ export function LandingPage() {
               Trouvez votre déménageur partout en France. Des devis à comparer, des interlocuteurs humains qui vous accompagnent et un arbitrage en cas de difficulté.
             </p>
 
-            <div className="flex justify-center mb-12 animate-fadeInUp" style={{ animationDelay: '0.4s' }}>
-              <button
-                onClick={() => navigate('/client/quote')}
-                className="group relative overflow-hidden bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-500 text-white px-14 py-6 rounded-2xl font-bold text-xl transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 flex items-center justify-center space-x-3 shadow-2xl hover:shadow-emerald-500/50"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 via-cyan-600 to-emerald-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <span className="relative">Obtenir mes devis gratuits</span>
-                <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform relative" />
-              </button>
-            </div>
+            <div className="mb-8"><LeadStart source="accueil" /><a href="/devis-rapide" className="mt-3 block text-center font-semibold text-white underline">Pas le temps ? Demander un rappel rapide</a></div>
 
             <p className="text-center text-blue-100/90 text-sm font-medium mb-4 animate-fadeInUp" style={{ animationDelay: '0.6s' }}>
-              Gratuit, sans engagement, jusqu'à 3 devis en 24h
+              Gratuit, sans engagement, jusqu’à 3 devis selon les disponibilités
             </p>
 
             {/* ✅ Fix 5: Removed "hidden sm:flex" from "Zéro litige" — now visible on mobile */}
@@ -155,7 +146,7 @@ export function LandingPage() {
                 <div className="w-px h-4 bg-white/20 hidden sm:block"></div>
                 <div className="flex items-center gap-2">
                   <CheckCircle className="w-5 h-5 text-blue-300" />
-                  <span>Protection anti-litige (IA)</span>
+                  <span>Accompagnement en cas de difficulté</span>
                 </div>
               </div>
             </div>
@@ -205,7 +196,7 @@ export function LandingPage() {
           </button>
 
           <p className="mt-6 text-sm text-blue-200/80 animate-fadeInUp" style={{ animationDelay: '0.6s' }}>
-            Gratuit · Réponse sous 24 h · 100 % sécurisé
+            Gratuit · Décrivez votre projet · Comparez les offres disponibles
           </p>
         </div>
       </section>
@@ -357,7 +348,7 @@ export function LandingPage() {
                 <div>
                   <h4 className="text-white font-semibold text-sm mb-1">Email</h4>
                   <p className="text-gray-400 text-sm">support@trouvetondemenageur.fr</p>
-                  <p className="text-xs text-gray-500 mt-1">Réponse sous 24h</p>
+                  <p className="text-xs text-gray-500 mt-1">Une équipe à votre écoute</p>
                 </div>
               </button>
 
@@ -371,8 +362,8 @@ export function LandingPage() {
                   </div>
                   <div className="text-left">
                     <h4 className="text-white font-semibold text-sm mb-1">Chat en direct</h4>
-                    <p className="text-gray-400 text-sm">Support instantané</p>
-                    <p className="text-xs text-gray-500 mt-1">7j/7 - 24h/24</p>
+                    <p className="text-gray-400 text-sm">Contactez notre équipe</p>
+                    <p className="text-xs text-gray-500 mt-1">Laissez-nous un message</p>
                   </div>
                 </button>
               </div>
@@ -384,6 +375,7 @@ export function LandingPage() {
               <div className="flex flex-col items-center gap-4">
                 <p className="text-sm text-gray-500 text-center">
                   © 2026 TrouveTonDemenageur. Tous droits réservés.
+                  <span className="mt-2 block text-xs">TROUVE TON DÉMÉNAGEUR — SASU, capital 1 000 € — SIRET 101 378 248 00013<br/>60 rue François Ier, 75008 Paris<br/><a href="mailto:support@trouvetondemenageur.fr">support@trouvetondemenageur.fr</a> · <a href="tel:0189707881">01 89 70 78 81</a> · <a href="/legal/mentions" className="underline">Mentions légales</a></span>
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs">
                   <button

@@ -62,11 +62,11 @@ function cityFaq(n) {
 }
 
 function buildHtml(city, counts, allCities = []) {
-  const title = `Déménageur à ${city.nom_ville} : devis gratuits, pros vérifiés`;
+  const title = city.slug==='grenoble' ? 'Déménageur Grenoble : prix et devis gratuit' : `Déménageur à ${city.nom_ville} : devis gratuits, pros vérifiés`;
   const description = `Trouvez un déménageur vérifié à ${city.nom_ville}. ${city.intro_locale.split('.')[0]}. Devis gratuit et sans engagement en 2 minutes.`;
   const url = `${SITE_URL}/demenagement/${city.slug}`;
 
-  const availability = `Déménageurs professionnels et vérifiés interviennent à ${escapeHtml(city.nom_ville)} et sa région`;
+  const availability = `Demandez des devis pour un déménagement à ${escapeHtml(city.nom_ville)} et sa région`;
   const communeSlug = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const communeHtml = (name) => {
     const linked = allCities.find((c) => c.slug !== city.slug && c.slug === communeSlug(name));
@@ -104,7 +104,7 @@ function buildHtml(city, counts, allCities = []) {
   const localSeoHtml = (guide?.referencement_local || []).map((section) =>
     `<section><h2>${escapeHtml(section.titre)}</h2>${section.paragraphes.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')}<a href="/client/quote">${escapeHtml(section.lien)}</a></section>`
   ).join('');
-  const guideHtml = guide ? `<div><h2>Prix indicatifs d'un déménagement à ${escapeHtml(city.nom_ville)}</h2><table><thead><tr><th>Logement</th><th>Volume</th><th>Formule économique</th><th>Formule standard</th></tr></thead><tbody>${seoContent.prix.lignes.map((l) => `<tr><td>${escapeHtml(l.logement)}</td><td>${escapeHtml(l.volume)}</td><td>${escapeHtml(l.eco)}</td><td>${escapeHtml(l.standard)}</td></tr>`).join('')}</tbody></table><p>${escapeHtml(seoContent.prix.note)} <a href="/tarifs-demenagement-2026">Voir tous les tarifs 2026</a> · <a href="/calculateur-prix-demenagement">Calculer mon prix</a></p><h2>Quartiers où nous trouvons votre déménageur à ${escapeHtml(city.nom_ville)}</h2><ul>${guide.quartiers.map((q) => `<li>${communeHtml(q)}</li>`).join('')}</ul><h3>Conseils pour déménager à ${escapeHtml(city.nom_ville)}</h3><ul>${guide.conseils.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>` : '';
+  const guideHtml = guide ? `<div><h2>Prix indicatifs d'un déménagement à ${escapeHtml(city.nom_ville)}</h2><table><thead><tr><th>Logement</th><th>Volume</th><th>Formule économique</th><th>Formule standard</th></tr></thead><tbody>${seoContent.prix.lignes.map((l) => `<tr><td>${escapeHtml(l.logement)}</td><td>${escapeHtml(l.volume)}</td><td>${escapeHtml(l.eco)}</td><td>${escapeHtml(l.standard)}</td></tr>`).join('')}</tbody></table><p>${escapeHtml(seoContent.prix.note)} <a href="/tarifs-demenagement-2026">Voir tous les tarifs 2026</a> · <a href="/calculateur-prix-demenagement">Calculer mon prix</a></p><h2>Préparer les accès dans les quartiers de ${escapeHtml(city.nom_ville)}</h2><ul>${guide.quartiers.map((q) => `<li>${communeHtml(q)}</li>`).join('')}</ul><h3>Conseils pour déménager à ${escapeHtml(city.nom_ville)}</h3><ul>${guide.conseils.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>` : '';
   const zonesHtml = (city.zones_desservies || []).length > 0
     ? `<div><h2>Zones desservies près de ${escapeHtml(city.nom_ville)}</h2><ul>${city.zones_desservies.map((z) => `<li>${communeHtml(z)}</li>`).join('')}</ul></div>`
     : '';

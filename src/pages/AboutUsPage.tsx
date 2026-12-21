@@ -39,7 +39,7 @@ export function AboutUsPage() {
             {/* Hero */}
             <div className="text-center mb-16">
               <img src="/ttd-logo.png" alt="TrouveTonDemenageur" className="h-40 w-auto mx-auto mb-6 sm:h-42" />
-              <h1 className="text-5xl font-extrabold text-gray-900 mb-4">L&apos;Excellence Opérationnelle Sécurisée par l&apos;IA</h1>
+              <h1 className="text-5xl font-extrabold text-gray-900 mb-4">Des professionnels vérifiés, une équipe à votre écoute</h1>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">Le Standard de Confiance pour votre Mobilité</p>
             </div>
 
@@ -65,7 +65,7 @@ export function AboutUsPage() {
                   <h2 className="text-2xl font-bold text-gray-900">Une Sélection Rigoureuse au Service de la Qualité</h2>
                 </div>
                 <p className="text-gray-700 leading-relaxed">
-                  L&apos;aventure TTD commence par un filtrage drastique. Contrairement aux annuaires généralistes, nous imposons un audit juridique et administratif strict à chaque prestataire souhaitant intégrer notre réseau. Nous vérifions en temps réel la validité des licences de transport, les extraits Kbis et surtout les attestations d&apos;assurances Responsabilité Civile Professionnelle et Marchandises Transportées. En choisissant TTD, vous accédez à l&apos;élite des professionnels du secteur, éliminant d&apos;emblée les risques liés au travail dissimulé ou au manque d&apos;expertise.
+                  Avant validation, l’équipe examine le dossier du déménageur : entreprise, licence de transport, assurances et URSSAF. Les dates renseignées font l’objet de contrôles périodiques. Ce contrôle documentaire ne constitue pas une certification ni une garantie contre tout incident : comparez aussi les prestations, les garanties et les exclusions figurant sur le devis.
                 </p>
               </div>
 
@@ -75,10 +75,10 @@ export function AboutUsPage() {
                   <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0">
                     <Brain className="w-7 h-7 text-white" />
                   </div>
-                  <h2 className="text-2xl font-bold text-gray-900">L&apos;Innovation Majeure : Votre Bouclier Visuel par IA</h2>
+                  <h2 className="text-2xl font-bold text-gray-900">Des photos pour garder une trace</h2>
                 </div>
                 <p className="text-gray-700 leading-relaxed">
-                  La véritable rupture technologique réside dans notre protocole de preuve numérique par Intelligence Artificielle. Dès la réservation, notre plateforme vous invite à documenter l&apos;état de vos biens via un outil de capture photo sécurisé. Ces images constituent un état des lieux numérique horodaté. En cas de litige à la livraison, notre IA compare les scans &quot;Avant/Après&quot; avec une précision millimétrique, identifiant instantanément la moindre rayure ou impact. Ce rapport de constatation technique automatisé devient une preuve à force probante renforcée pour actionner l&apos;indemnisation auprès de l&apos;assureur du déménageur, simplifiant drastiquement les procédures d&apos;expertise classiques.
+                  Les photos prises aux étapes de chargement et de livraison aident les parties à documenter l’état du mobilier. En cas de difficulté, l’équipe peut accompagner leurs échanges et la constitution du dossier. Ces éléments ne remplacent ni une expertise, ni les conditions d’assurance, et ne garantissent pas une indemnisation.
                 </p>
               </div>
 
@@ -91,7 +91,7 @@ export function AboutUsPage() {
                   <h2 className="text-2xl font-bold text-gray-900">Sécurité Financière et Transparence</h2>
                 </div>
                 <p className="text-gray-700 leading-relaxed mb-4">
-                  Pour verrouiller votre sérénité, nous avons instauré un modèle financier simple et transparent. Lors de la validation, vous payez uniquement la commission plateforme via Stripe, leader mondial de la sécurité bancaire. Le jour du déménagement, vous réglez le prix du déménageur directement à celui-ci.
+                  Pour verrouiller votre sérénité, nous avons instauré un modèle financier simple et transparent. Lors de la validation, vous payez uniquement la commission plateforme via Stripe. Le jour du déménagement, vous réglez le prix du déménageur directement à celui-ci.
                 </p>
                 <p className="text-gray-700 leading-relaxed font-medium">
                   Ce modèle vous permet de ne payer en ligne que le strict nécessaire pour confirmer votre réservation. Le reste est entre vous et votre déménageur, en toute transparence.
@@ -106,7 +106,7 @@ export function AboutUsPage() {
                 TrouveTonDéménageur est une plateforme française de mise en relation entre particuliers, entreprises et déménageurs professionnels indépendants. Nous ne réalisons pas les déménagements nous-mêmes : nous vérifions les déménageurs inscrits et vous aidons à comparer leurs devis.
               </p>
               <dl className="grid sm:grid-cols-2 gap-4 text-sm">
-                <div><dt className="text-gray-500">Raison sociale</dt><dd className="font-semibold text-gray-900">TROUVE TON DEMENAGEUR (SAS)</dd></div>
+                <div><dt className="text-gray-500">Raison sociale</dt><dd className="font-semibold text-gray-900">TROUVE TON DEMENAGEUR (SASU, capital 1 000 €)</dd></div>
                 <div><dt className="text-gray-500">SIREN</dt><dd className="font-semibold text-gray-900">101 378 248</dd></div>
                 <div><dt className="text-gray-500">SIRET (siège)</dt><dd className="font-semibold text-gray-900">101 378 248 00013</dd></div>
                 <div><dt className="text-gray-500">TVA intracommunautaire</dt><dd className="font-semibold text-gray-900">FR83101378248</dd></div>

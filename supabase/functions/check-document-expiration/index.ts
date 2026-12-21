@@ -7,7 +7,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
 };
 
-const DOC_LABELS: Record<string, string> = { kbis: 'KBIS', urssaf: 'Attestation URSSAF', insurance: 'Assurance', identity: "Pièce d'identité", transport_license: 'Licence de transport' };
+const DOC_LABELS: Record<string, string> = { kbis: 'KBIS', urssaf: 'Attestation URSSAF', cargo_insurance: 'Assurance des biens transportés', transport_register: 'Registre des transporteurs', insurance: 'Assurance', identity: "Pièce d'identité", transport_license: 'Licence de transport' };
 const docLabel = (t: string) => DOC_LABELS[t] ?? t;
 const daysText = (n: number) => n < 0 ? `expiré depuis ${-n} jour(s)` : `expire dans ${n} jour(s)`;
 

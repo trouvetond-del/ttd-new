@@ -1,14 +1,11 @@
+import { LeadStart } from '../components/LeadStart';
 // Page d'arrivée des publicités Google/Meta : pas de menu, formulaire visible
 // immédiatement. Les informations sont reprises dans le formulaire complet
 // (création du compte à l'envoi), et la personne est relancée si elle s'arrête.
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, FileText, Users } from 'lucide-react';
+import { useEffect } from 'react';
+import { BadgeCheck, FileText, Users } from 'lucide-react';
 import { rememberAcquisitionSource, sourceFromUrl } from '../utils/acquisitionSource';
-import { saveQuotePrefill } from '../utils/quotePrefill';
-import { trackAdEvent } from '../lib/ads';
 
-const SIZES = ['Studio', 'T1', 'T2', 'T3', 'T4', 'T5+'];
 const TITLE = 'Devis déménagement gratuit : 3 déménageurs vérifiés';
 
 function setMeta(name: string, content: string) {
@@ -18,19 +15,7 @@ function setMeta(name: string, content: string) {
 }
 
 export default function AdLandingPage() {
-  const navigate = useNavigate();
   const city = new URLSearchParams(window.location.search).get('ville')?.slice(0, 60) || '';
-  const [from, setFrom] = useState(city);
-  const [to, setTo] = useState('');
-  const [date, setDate] = useState('');
-  const [homeType, setHomeType] = useState('Appartement');
-  const [size, setSize] = useState('T2');
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [error, setError] = useState('');
-  const [sending, setSending] = useState(false);
-
   useEffect(() => {
     document.title = TITLE;
     setMeta('robots', 'noindex, follow');
@@ -41,31 +26,6 @@ export default function AdLandingPage() {
     document.head.appendChild(ld);
     return () => { ld.remove(); setMeta('robots', 'index, follow'); };
   }, [city]);
-
-  const minDate = new Date().toISOString().split('T')[0];
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    const phoneDigits = phone.replace(/[\s.\-()]/g, '');
-    if (from.trim().length < 2 || to.trim().length < 2) return setError('Indiquez la ville de départ et la ville d’arrivée.');
-    if (!date) return setError('Indiquez la date souhaitée.');
-    if (name.trim().length < 2) return setError('Indiquez votre nom.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Indiquez une adresse email valide.');
-    if (!/^(\+33|0)[67]\d{8}$/.test(phoneDigits)) return setError('Indiquez un numéro de mobile (06 ou 07).');
-    setSending(true);
-    const source = sourceFromUrl(window.location.search);
-    rememberAcquisitionSource(source);
-    saveQuotePrefill({ client_name: name.trim(), client_email: email.trim(), client_phone: phone.trim(), moving_date: date, from_home_type: homeType, from_home_size: size, departure_city: from.trim(), arrival_city: to.trim() });
-    const [firstName, ...rest] = name.trim().split(/\s+/);
-    // Garde ses coordonnées pour la relance si elle ne termine pas le formulaire complet.
-    await fetch('/api/save-partial-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ leadType: 'client', email, phone, firstName, lastName: rest.join(' '), source }) }).catch(() => {});
-    trackAdEvent('Lead');
-    if (typeof (window as any).gtag === 'function') (window as any).gtag('event', 'generate_lead', { source });
-    navigate('/client/quote');
-  }
-
-  const input = 'w-full px-3 py-2.5 rounded-lg border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-800">
@@ -80,28 +40,7 @@ export default function AdLandingPage() {
             <li className="flex gap-2"><Users className="w-5 h-5 text-emerald-300 shrink-0" />Une équipe joignable au 01 89 70 78 81</li>
           </ul>
         </div>
-        <form onSubmit={submit} className="bg-white rounded-2xl shadow-2xl p-5 sm:p-6 space-y-3" noValidate>
-          <p className="font-bold text-gray-900 text-lg">Recevoir mes devis</p>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="text-sm text-gray-700">Ville de départ<input className={input} value={from} onChange={e => setFrom(e.target.value)} autoComplete="address-level2" /></label>
-            <label className="text-sm text-gray-700">Ville d’arrivée<input className={input} value={to} onChange={e => setTo(e.target.value)} /></label>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <label className="text-sm text-gray-700 col-span-1">Date<input type="date" min={minDate} className={input} value={date} onChange={e => setDate(e.target.value)} /></label>
-            <label className="text-sm text-gray-700">Logement<select className={input} value={homeType} onChange={e => setHomeType(e.target.value)}><option>Appartement</option><option>Maison</option></select></label>
-            <label className="text-sm text-gray-700">Taille<select className={input} value={size} onChange={e => setSize(e.target.value)}>{SIZES.map(s => <option key={s}>{s}</option>)}</select></label>
-          </div>
-          <label className="block text-sm text-gray-700">Nom et prénom<input className={input} value={name} onChange={e => setName(e.target.value)} autoComplete="name" /></label>
-          <div className="grid sm:grid-cols-2 gap-3">
-            <label className="text-sm text-gray-700">Email<input type="email" className={input} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label>
-            <label className="text-sm text-gray-700">Mobile<input type="tel" className={input} value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" /></label>
-          </div>
-          {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
-          <button disabled={sending} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2">
-            {sending ? 'Un instant…' : <>Continuer ma demande <ArrowRight className="w-4 h-4" /></>}
-          </button>
-          <p className="text-xs text-gray-500">Étape suivante : adresses, étages et volume, puis création de votre espace pour suivre vos devis. <a href="/legal/privacy-policy" className="underline">Confidentialité</a></p>
-        </form>
+        <LeadStart source="page_pub" />
       </div>
     </div>
   );

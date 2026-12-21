@@ -53,7 +53,15 @@ export default function CityPage() {
       return;
     }
     setCity(data);
-    document.title = `Déménageur à ${data.nom_ville} : devis gratuits, pros vérifiés`;
+    document.title = citySlug==='grenoble' ? 'Déménageur Grenoble : prix et devis gratuit' : `Déménageur à ${data.nom_ville} : devis gratuits, pros vérifiés`;
+    const canonicalUrl=`https://www.trouvetondemenageur.fr/demenagement/${citySlug}`;
+    let canonical=document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical)}
+    canonical.href=canonicalUrl;
+    const description=`Préparez votre déménagement à ${data.nom_ville} : accès, stationnement et volume. Décrivez votre projet pour comparer les devis disponibles.`.slice(0,160);
+    for(const [attr,key,value] of [['name','description',description],['property','og:title',document.title],['property','og:description',description],['property','og:url',canonicalUrl],['name','twitter:title',document.title],['name','twitter:description',description]]){
+      let meta=document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);if(!meta){meta=document.createElement('meta');meta.setAttribute(attr,key);document.head.appendChild(meta)}meta.content=value;
+    }
     supabase.from('city_pages').select('slug, nom_ville').eq('statut', 'published').order('nom_ville')
       .then(({ data: list }) => setOtherCities((list || []).filter((c) => c.slug !== citySlug)));
 
@@ -111,7 +119,7 @@ export default function CityPage() {
           <div className="flex items-center gap-3">
             <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
             <span className="text-gray-800 font-medium">
-              Déménageurs professionnels et vérifiés interviennent à {city.nom_ville} et sa région
+              Demandez des devis pour un déménagement à {city.nom_ville} et sa région
             </span>
           </div>
         </div>
@@ -166,7 +174,7 @@ export default function CityPage() {
               <p className="text-xs text-gray-500 mt-2">{seoContent.prix.note} <a href="/tarifs-demenagement-2026" className="text-blue-600 underline">Voir tous les tarifs 2026</a> · <a href="/calculateur-prix-demenagement" className="text-blue-600 underline">Calculer mon prix</a></p>
             </section>
             <section className="border-t border-gray-100 pt-10 mt-10 mb-10">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Quartiers où nous trouvons votre déménageur à {city.nom_ville}</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Préparer les accès dans les quartiers de {city.nom_ville}</h2>
               <div className="flex flex-wrap gap-2 mb-6">
                 {cityGuides[city.slug].quartiers.map((q) => (
                   communeLink(q) ?

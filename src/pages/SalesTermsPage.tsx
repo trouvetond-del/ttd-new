@@ -1,5 +1,5 @@
-import { ArrowLeft, ChevronDown, Phone } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { ArrowLeft, Phone } from 'lucide-react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 type Section = {
@@ -10,7 +10,6 @@ type Section = {
 
 export default function SalesTermsPage() {
   const navigate = useNavigate();
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -185,18 +184,8 @@ export default function SalesTermsPage() {
                 <div className="space-y-3">
                   {catSections.map((section) => {
                     const globalIndex = sections.indexOf(section);
-                    const isOpen = openIndex === globalIndex;
                     return (
-                      <div key={globalIndex} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <button
-                          onClick={() => setOpenIndex(isOpen ? null : globalIndex)}
-                          className="w-full px-8 py-6 flex items-center justify-between text-left hover:bg-gray-50 transition-colors"
-                        >
-                          <span className="text-lg font-semibold text-gray-900 pr-4">{section.title}</span>
-                          <ChevronDown className={`w-6 h-6 text-gray-400 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                        </button>
-                        {isOpen && <div className="px-8 pb-6 text-gray-700 leading-relaxed">{section.content}</div>}
-                      </div>
+                      <details key={globalIndex} className="rounded-2xl border bg-white"><summary className="cursor-pointer px-4 py-5 text-lg font-semibold">{section.title}</summary><div className="px-4 pb-6 leading-relaxed text-gray-700">{section.content}</div></details>
                     );
                   })}
                 </div>

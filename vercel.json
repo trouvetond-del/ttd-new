@@ -1,6 +1,30 @@
 {
   "rewrites": [
     {
+      "source": "/legal/cookies",
+      "destination": "/legal/cookies/index.html"
+    },
+    {
+      "source": "/legal/privacy-policy",
+      "destination": "/legal/privacy-policy/index.html"
+    },
+    {
+      "source": "/legal/terms-of-service",
+      "destination": "/legal/terms-of-service/index.html"
+    },
+    {
+      "source": "/legal/sales-terms",
+      "destination": "/legal/sales-terms/index.html"
+    },
+    {
+      "source": "/legal/mentions",
+      "destination": "/legal/mentions/index.html"
+    },
+    {
+      "source": "/blog/demenagement-petit-volume-solutions-conseils-et-devis-en-ligne",
+      "destination": "/api/redirect-small-move"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/sitemap"
     },
@@ -70,5 +94,6 @@
         }
       ]
     }
-  ]
+  ],
+  "redirects": []
 }

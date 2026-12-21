@@ -29,7 +29,8 @@ function build(a) {
   // Articles récents (HTML) : titres, listes et liens gardés tels quels pour Google et les assistants IA. Anciens articles : paragraphes simples.
   const content = isHtmlArticle(a.contenu) ? sanitizeArticleHtml(a.contenu) : paras.map(p => `<p>${esc(p.trim())}</p>`).join('');
   const faq = isHtmlArticle(a.contenu) ? faqJsonLd(extractFaq(a.contenu)) : null;
-  const body = `<div id="root"><article style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;"><p><a href="/blog">Blog</a></p><h1>${esc(clean(a.titre))}</h1>${content}<p><a href="/client/auth-choice">Obtenir mon devis gratuit</a></p></article></div>`;
+  const moverCta=a.slug==='comment-trouver-des-chantiers-de-demenagement-en-tant-que-pro' ? '<p><a href="/mover/signup">Inscription déménageur gratuite</a></p>' : '';
+  const body = `<div id="root"><article style="max-width:48rem;margin:0 auto;padding:3rem 1.5rem;font-family:system-ui,sans-serif;"><p><a href="/blog">Blog</a></p><h1>${esc(clean(a.titre))}</h1>${content}${moverCta}<p><a href="/client/quote">Obtenir mon devis gratuit</a></p></article></div>`;
   let h = tpl;
   h = h.replace(/<title>.*?<\/title>/s, `<title>${esc(title)}</title>`);
   h = h.replace(/<meta\s+name="title"\s+content="[^"]*"\s*\/>/s, `<meta name="title" content="${esc(title)}" />`);
@@ -51,7 +52,7 @@ async function main() {
   if (error) { console.error('[prerender-blog]', error.message); return; }
   let n = 0;
   for (const a of data || []) {
-    if (!isValidSlug(a.slug)) continue;
+    if (!isValidSlug(a.slug) || a.slug==='demenagement-petit-volume-solutions-conseils-et-devis-en-ligne') continue;
     const dir = path.join(DIST_DIR, 'blog', a.slug);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), build(a), 'utf-8');

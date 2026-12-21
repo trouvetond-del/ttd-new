@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Plus, FileText, Bell, ScrollText, LogOut, Menu,
-  ChevronLeft, Home, Truck, CheckSquare, X, Settings
+  ChevronLeft, Home, CheckSquare, X, Settings
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigationHelpers } from '../hooks/useNavigationHelpers';
@@ -32,7 +32,7 @@ export function ClientLayout({ children, title, subtitle }: ClientLayoutProps) {
       const isTouchDevice = () => {
         return (
           (navigator.maxTouchPoints > 0) ||
-          (navigator.msMaxTouchPoints > 0) ||
+          ((navigator as Navigator & {msMaxTouchPoints?:number}).msMaxTouchPoints! > 0) ||
           window.matchMedia("(hover: none) and (pointer: coarse)").matches
         );
       };
@@ -115,6 +115,8 @@ export function ClientLayout({ children, title, subtitle }: ClientLayoutProps) {
   const desktopSidebarWidth = desktopCollapsed ? 'w-20' : 'w-64';
   const desktopMargin = desktopCollapsed ? 'lg:ml-20' : 'lg:ml-64';
   const showLabels = isMobile ? true : !desktopCollapsed;
+
+  if(!user) return <div className="min-h-screen bg-gray-50"><header className="border-b bg-white px-4 py-4"><a href="/" className="text-sm font-semibold text-blue-700">Retour à l’accueil</a></header><main className="mx-auto max-w-4xl px-3 py-6 sm:px-6">{children}</main></div>;
 
   return (
     <div className="min-h-screen bg-gray-50 flex">

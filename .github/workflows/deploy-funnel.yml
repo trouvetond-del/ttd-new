@@ -1,0 +1,26 @@
+name: Parcours inscriptions et suivi
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['supabase/sql/funnel-tracking.sql']
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun test scripts/funnel-validation.test.ts
+      - run: sudo apt-get install -y postgresql-client >/dev/null
+      - name: Parcours et documents
+        run: psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 -f supabase/sql/funnel-tracking.sql
+      - name: Contrôles sans conserver de données d’essai
+        run: psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 -f scripts/funnel-check.sql
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Secours alertes prospects
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy agent-callback-alert --project-ref bvvbkaluajgdurxnnqqu --no-verify-jwt

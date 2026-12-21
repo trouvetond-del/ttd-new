@@ -152,6 +152,7 @@ export default function BlogArticle() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if(slug==='demenagement-petit-volume-solutions-conseils-et-devis-en-ligne') {navigate('/blog/demenagement-petit-volume-prix-guide-complet-des-tarifs-et-solutions-2026',{replace:true});return;}
     if (slug) fetchArticle(slug);
   }, [slug]);
 
@@ -172,7 +173,7 @@ export default function BlogArticle() {
 
     const { data: relatedData } = await supabase
       .from('articles')
-      .select('id, titre, slug, type_article, ville, created_at')
+      .select('id, titre, contenu, mot_cle, slug, type_article, ville, created_at')
       .eq('statut', 'publie')
       .neq('id', data.id)
       .or(`type_article.eq.${data.type_article},ville.eq.${data.ville || 'null'}`)
@@ -333,9 +334,10 @@ export default function BlogArticle() {
             Prêt à déménager ?
           </h3>
           <p className="text-blue-100 text-sm mb-8 max-w-sm mx-auto leading-relaxed">
-            Comparez gratuitement les devis de déménageurs professionnels certifiés près de chez vous. Réponse en moins de 24h.
+            Comparez gratuitement les devis de déménageurs professionnels dont le dossier est validé près de chez vous. Le délai dépend des disponibilités des professionnels.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            {article.slug==='comment-trouver-des-chantiers-de-demenagement-en-tant-que-pro' && <Link to="/mover/signup" className="rounded-full bg-white px-7 py-3.5 font-bold text-blue-700">Inscription déménageur gratuite</Link>}
             <Link
               to="/client/quote"
               className="inline-flex items-center justify-center gap-2 bg-white text-blue-700 font-bold px-7 py-3.5 rounded-full hover:bg-blue-50 transition-colors shadow-lg shadow-blue-900/20"

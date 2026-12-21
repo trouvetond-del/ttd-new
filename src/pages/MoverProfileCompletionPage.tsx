@@ -1,3 +1,5 @@
+import { useFormTracking } from '../utils/formTracking';
+import { documentDatesReady } from '../lib/funnelValidation';
 import { MOVER_SERVICES, moverServiceFields } from '../lib/moverServices';
 import { FurnitureLiftChoice } from '../components/MoverEquipment';
 import { NumberInput } from '../components/NumberInput';
@@ -9,12 +11,11 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { showToast } from '../utils/toast';
 import { isEmailVerificationEnabled } from '../utils/emailVerification';
-import { validateIban } from '../utils/ibanValidation';
 import { MOVER_INCOMPLETE_SUBMISSION_MESSAGE } from '../lib/moverQualification';
 import { DocumentUploadInput } from '../components/DocumentUploadInput';
 import { MultiDocumentUploadInput } from '../components/MultiDocumentUploadInput';
 import { GeographicAreaSelector } from '../components/GeographicAreaSelector';
-import { User, Building2, FileText, Check, ChevronRight, ChevronLeft, AlertCircle, Truck, Settings, Landmark } from 'lucide-react';
+import { User, Building2, FileText, Check, ChevronRight, ChevronLeft, AlertCircle, Truck, Settings } from 'lucide-react';
 
 // Available services list
 const AVAILABLE_SERVICES = MOVER_SERVICES;
@@ -51,6 +52,8 @@ interface Documents {
   insurance: File[];
   license: File[];
   urssaf: File[];
+  cargo_insurance: File[];
+  transport_register: File[];
   bank_details: File[];
 }
 
@@ -139,8 +142,10 @@ const validateLicensePlate = (value: string): string => {
 };
 
 export default function MoverProfileCompletionPage() {
+  const formTrack=useFormTracking('inscription_demenageur');
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(1);
+  useEffect(()=>{formTrack.step(`etape_${currentStep}`)},[currentStep]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
@@ -181,8 +186,11 @@ export default function MoverProfileCompletionPage() {
     insurance: [],
     license: [],
     urssaf: [],
+    cargo_insurance: [],
+    transport_register: [],
     bank_details: [],
   });
+  const [expiry,setExpiry]=useState<Record<string,string>>({insurance:'',cargo_insurance:'',license:'',urssaf:''});
 
   const [vehicleOwnership, setVehicleOwnership] = useState<'owns' | 'rents'>('owns');
   const [trucks, setTrucks] = useState<TruckDoc[]>([
@@ -401,8 +409,11 @@ export default function MoverProfileCompletionPage() {
         setError('La licence de transport est obligatoire');
         hasErrors = true;
       } else if (documents.urssaf.length === 0) {
-        setError('L\'attestation URSSAF est obligatoire');
-        hasErrors = true;
+        setError('L\'attestation URSSAF est obligatoire');hasErrors=true;
+      } else if (!documents.cargo_insurance.length || !documents.transport_register.length) {
+        setError('Assurance des biens transportés et registre des transporteurs obligatoires.');hasErrors=true;
+      } else if (!documentDatesReady(expiry)) {
+        setError('Indiquez une date de fin de validité actuelle pour chaque document.');hasErrors=true;
       }
     }
     
@@ -573,6 +584,14 @@ export default function MoverProfileCompletionPage() {
         urssafUrls.push(data.path);
       }
 
+      const extraUrls: Record<string,string[]>={cargo_insurance:[],transport_register:[]};
+      for(const kind of ['cargo_insurance','transport_register'] as const) {
+        for(const file of documents[kind]) {
+          const fileName=`${userId}/${kind}_${Date.now()}_${Math.random().toString(36).slice(2)}.${getExtFromFile(file)}`;
+          const {data,error}=await supabase.storage.from('identity-documents').upload(fileName,file);
+          if(error)throw error;extraUrls[kind].push(data.path);
+        }
+      }
       const bankDetailsUrls: string[] = [];
       for (const file of documents.bank_details) {
         const fileExt = getExtFromFile(file);
@@ -659,6 +678,7 @@ export default function MoverProfileCompletionPage() {
         documentInserts.push({
           mover_id: moverId,
           document_type: 'insurance',
+          expiration_date: expiry.insurance,
           document_url: url,
           verification_status: 'pending'
         });
@@ -668,6 +688,7 @@ export default function MoverProfileCompletionPage() {
         documentInserts.push({
           mover_id: moverId,
           document_type: 'transport_license',
+          expiration_date: expiry.license,
           document_url: url,
           verification_status: 'pending'
         });
@@ -677,6 +698,7 @@ export default function MoverProfileCompletionPage() {
         documentInserts.push({
           mover_id: moverId,
           document_type: 'urssaf',
+          expiration_date: expiry.urssaf,
           document_url: url,
           verification_status: 'pending'
         });
@@ -691,6 +713,9 @@ export default function MoverProfileCompletionPage() {
         });
       }
 
+      for(const kind of ['cargo_insurance','transport_register']) for(const url of extraUrls[kind]) {
+        documentInserts.push({mover_id:moverId,document_type:kind,document_url:url,expiration_date:expiry[kind]||null,verification_status:'pending'});
+      }
       if (documentInserts.length > 0) {
         const { error: docsError } = await supabase
           .from('verification_documents')
@@ -727,6 +752,7 @@ export default function MoverProfileCompletionPage() {
 
       showToast('🎉 Inscription complète !', 'success');
 
+      formTrack.submit();
       // Send profile-completed email (documents submitted, awaiting validation)
       try {
         const { data: { user: currentUser } } = await supabase.auth.getUser();
@@ -762,7 +788,7 @@ export default function MoverProfileCompletionPage() {
     }
   };
 
-  const handleFileChange = (type: 'kbis' | 'insurance' | 'license' | 'urssaf' | 'bank_details', files: File[]) => {
+  const handleFileChange = (type: keyof Documents, files: File[]) => {
     setDocuments(prev => ({ ...prev, [type]: files }));
   };
 
@@ -1286,6 +1312,10 @@ export default function MoverProfileCompletionPage() {
           maxFiles={5}
         />
 
+        {(['cargo_insurance','transport_register'] as const).map(kind=><MultiDocumentUploadInput key={kind} id={kind} label={kind==='cargo_insurance'?'Assurance des biens transportés *':'Inscription au registre des transporteurs *'} description="Document à fournir avant validation du dossier" required value={documents[kind]} onChange={files=>handleFileChange(kind,files)} maxFiles={5}/>)}
+        <div className="grid gap-3 sm:grid-cols-2">
+        {Object.entries({insurance:'Assurance RC Pro',cargo_insurance:'Assurance des biens transportés',license:'Licence de transport',urssaf:'Attestation URSSAF'}).map(([key,label])=><label key={key} className="text-sm font-medium text-gray-700">Fin de validité : {label} *<input type="date" min={new Date().toISOString().slice(0,10)} value={expiry[key]} onChange={e=>setExpiry({...expiry,[key]:e.target.value})} className="mt-1 block w-full rounded-lg border px-3 py-3"/></label>)}
+        </div>
         <MultiDocumentUploadInput
           id="bank_details"
           label="RIB / Relevé d'Identité Bancaire"
@@ -1333,7 +1363,7 @@ export default function MoverProfileCompletionPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
+          <form onChange={formTrack.start} onSubmit={handleSubmit}>
             <div className="min-h-[400px]">
               {renderCurrentStep()}
             </div>

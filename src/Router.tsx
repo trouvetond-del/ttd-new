@@ -27,7 +27,6 @@ const ClientPhotosPage = lazy(() => import('./pages/ClientPhotosPage'));
 const ClientChecklistPage = lazy(() => import('./pages/ClientChecklistPage'));
 const ClientFavoritesPage = lazy(() => import('./pages/ClientFavoritesPage'));
 const MoverAuthPage = lazy(() => import('./pages/MoverAuthPage').then((m) => ({ default: m.MoverAuthPage })));
-const MoverSignupPage = lazy(() => import('./pages/MoverSignupPage').then((m) => ({ default: m.MoverSignupPage })));
 const MoverProfileCompletionPage = lazy(() => import('./pages/MoverProfileCompletionPage'));
 const MoverEmailSignup = lazy(() => import('./components/MoverEmailSignup'));
 const MoverVerifyEmailPage = lazy(() => import('./pages/MoverVerifyEmailPage'));
@@ -671,16 +670,17 @@ export function AppRouter() {
           {/* PHASE 1: Email & Password Signup */}
           <Route path="/mover/signup" element={
             <RedirectIfAuthenticated fallbackType="mover">
-              <MoverEmailSignup />
+              <MoverQuickLeadPage />
             </RedirectIfAuthenticated>
           } />
           
           {/* PHASE 2: Email Verification with 8-digit Code */}
+          <Route path="/mover/create-account" element={<RedirectIfAuthenticated fallbackType="mover"><MoverEmailSignup /></RedirectIfAuthenticated>} />
           <Route path="/mover/verify-email" element={<MoverVerifyEmailPage />} />
           
           {/* PHASE 3: Profile Completion (Company Info + Documents) */}
           <Route path="/mover/profile-completion" element={
-            <ProtectedRoute requireAuth>
+            <ProtectedRoute>
               <MoverProfileCompletionPage />
             </ProtectedRoute>
           } />

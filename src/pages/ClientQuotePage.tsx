@@ -1,7 +1,10 @@
+import { LeadStart } from '../components/LeadStart';
+import { useLocation } from 'react-router-dom';
+import { useFormTracking } from '../utils/formTracking';
 import { CLIENT_SERVICES } from '../lib/moverServices';
 import { NumberInput } from '../components/NumberInput';
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { ArrowLeft, ArrowRight, MapPin, Home, Package, CheckCircle, Calculator, User, Shield, AlertCircle, Clock, Navigation } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ArrowLeft, ArrowRight, MapPin, Home, Package, CheckCircle, Calculator, User, AlertCircle, Clock, Navigation } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { readAcquisitionSource, clearAcquisitionSource } from '../utils/acquisitionSource';
@@ -30,15 +33,19 @@ const services = CLIENT_SERVICES;
 
 export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequestId }: ClientQuotePageProps) {
   const { user, signIn } = useAuth();
+  const location = useLocation();
+  const [captured,setCaptured]=useState(location.state?.contactCaptured===true);
+  const formTrack=useFormTracking('devis_complet');
   const { quoteRequestId } = useParams<{ quoteRequestId: string }>();
   const navigate = useNavigate();
   const editingQuoteRequestId = propEditingQuoteRequestId || quoteRequestId || null;
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(location.state?.contactCaptured===true ? 2 : 1);
+  useEffect(()=>{formTrack.step(currentStep===1?'coordonnees':'details')},[currentStep]);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const submissionInFlight = useRef(false);
   const [loadingExistingData, setLoadingExistingData] = useState(!!editingQuoteRequestId);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   const [showVolumeCalculator, setShowVolumeCalculator] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{[key: string]: string}>({});
   const [additionalInfoErrors, setAdditionalInfoErrors] = useState<string[]>([]);
@@ -463,6 +470,7 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
     if (currentStep === 1) {
       if (validateStep1()) {
         setCurrentStep(2);
+        formTrack.step('coordonnees');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         showToast('Veuillez remplir tous les champs obligatoires', 'error');
@@ -788,7 +796,7 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
           showToast('Demande modifiée avec succès', 'success');
         }
       } else {
-        const { error: submitError } = await supabase
+        const { data: submittedRequest, error: submitError } = await supabase
           .from('quote_requests')
           .insert([{
             ...formData,
@@ -801,10 +809,11 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
             is_draft: false,
             submitted_at: new Date().toISOString(),
             ...(readAcquisitionSource() ? { acquisition_source: readAcquisitionSource() } : {})
-          }]);
+          }]).select('id').single();
 
         if (submitError) throw submitError;
         clearAcquisitionSource(); clearQuotePrefill();
+        formTrack.submit();
 
         // Conversion : demande de devis complète envoyée (compte + formulaire complet)
         trackAdEvent('Lead', { content_name: 'full_quote_request' });
@@ -820,7 +829,7 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
               type: 'quote_request_submitted',
               recipientEmail: formData.client_email,
               data: {
-                quoteRequestId: formData.id,
+                quoteRequestId: submittedRequest?.id,
                 movingDate: new Date(formData.moving_date).toLocaleDateString('fr-FR'),
                 fromCity: `${formData.from_city} (${formData.from_postal_code})`,
                 toCity: `${formData.to_city} (${formData.to_postal_code})`,
@@ -966,10 +975,11 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
     );
   }
 
+  if (!user && !editingQuoteRequestId && !captured) return <div className="min-h-screen bg-slate-50 px-4 py-10"><LeadStart source="devis_complet" onContinue={v=>{setFormData(prev=>({...prev,...v}));setCaptured(true);setCurrentStep(2);}}/></div>;
   return (
     <ClientLayout title={editingQuoteRequestId ? 'Modifier la demande' : 'Nouvelle demande de devis'}>
     <div className="max-w-4xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
+        <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-8">
           {hasExistingQuotes && editingQuoteRequestId && (
             <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-sm text-blue-800">
@@ -1025,7 +1035,7 @@ export function ClientQuotePage({ editingQuoteRequestId: propEditingQuoteRequest
             </div>
           </div>
 
-          <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
+          <form onChange={formTrack.start} ref={formRef} onSubmit={handleSubmit} className="space-y-8">
             {currentStep === 1 && (
               <div className="space-y-6 animate-fade-in">
                 <div className="flex items-center gap-3 mb-6">

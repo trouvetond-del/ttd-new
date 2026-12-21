@@ -24,6 +24,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const baseUrl = 'https://www.trouvetondemenageur.fr';
 
   const staticPages = [
+    { url:'/legal/mentions',priority:'0.3',changefreq:'yearly' },
+    { url:'/legal/sales-terms',priority:'0.3',changefreq:'yearly' },
     { url: '/', priority: '1.0', changefreq: 'weekly' },
     { url: '/devis-rapide', priority: '0.95', changefreq: 'weekly' },
     { url: '/blog', priority: '0.9', changefreq: 'daily' },
@@ -48,7 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     lastmod: c.updated_at?.split('T')[0],
   }));
 
-  const articlePages = (articles || []).filter(a => validSlug(a.slug)).map(a => ({
+  const articlePages = (articles || []).filter(a => validSlug(a.slug) && a.slug!=='demenagement-petit-volume-solutions-conseils-et-devis-en-ligne').map(a => ({
     url: `/blog/${a.slug}`,
     priority: '0.8',
     changefreq: 'monthly',

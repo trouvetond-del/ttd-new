@@ -87,7 +87,7 @@ export default function Blog() {
       .eq('statut', 'publie')
       .order('created_at', { ascending: false });
     if (!error && data) {
-      const safe = data.filter(a => a.titre || a.contenu);
+      const safe = data.filter(a => a.slug!=='demenagement-petit-volume-solutions-conseils-et-devis-en-ligne' && (a.titre || a.contenu));
       setArticles(safe);
     }
     setLoading(false);
