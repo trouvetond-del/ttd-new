@@ -13,7 +13,7 @@ export default async function handler(req:VercelRequest,res:VercelResponse){
  const id=data[0].id;
  const {data:lead}=await sb.from('partial_leads').select('callback_alerted_at').eq('id',id).single();
  if(!lead?.callback_alerted_at && process.env.RESEND_API_KEY){
- const {data:admins}=await sb.from('admins').select('email');const to=(admins||[]).map(a=>a.email).filter(Boolean);
+ const {data:admins}=await sb.from('admins').select('email');const to=(admins||[]).map(a=>a.email).filter(Boolean).sort();
  if(to.length){const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':`prospect-${id}`},body:JSON.stringify({from:'Trouve Ton Déménageur <noreply@trouvetondemenageur.fr>',to,subject:`Nouveau prospect ${v.leadType==='mover'?'déménageur':'client'} à rappeler`,html:`<p>Un prospect a accepté d’être recontacté ; son parcours n’est pas encore terminé.</p><p>${esc(v.firstName)}<br>${esc(v.companyName||'')}<br>${esc(v.phone)}<br>${esc(v.email)}<br>${esc(v.zone||'')}</p><p><a href="https://www.trouvetondemenageur.fr/admin/dashboard/analytics">Voir le suivi des inscriptions</a></p><p>L’équipe Trouve Ton Déménageur<br>01 89 70 78 81</p>`})});if(r.ok)await sb.from('partial_leads').update({callback_alerted_at:new Date().toISOString()}).eq('id',id);else console.error('[alerte]',r.status);}
  }
  return res.status(200).json({saved:true});
