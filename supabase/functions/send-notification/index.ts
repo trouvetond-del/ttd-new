@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildMoverQuoteEmail } from "../_shared/mover-quote-email.ts";
+import { DEFERRED_OPPORTUNITY_TYPES } from "../_shared/mover-digest-rules.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -75,6 +76,12 @@ Deno.serve(async (req: Request) => {
   try {
     const { type, recipientEmail, data, attachments } = await req.json();
 
+    // Les nouvelles opportunités sont désormais incluses dans le récapitulatif.
+    // Les emails transactionnels (devis accepté, mission, etc.) restent inchangés.
+    if (DEFERRED_OPPORTUNITY_TYPES.includes(type)) return new Response(
+      JSON.stringify({success:true,deferred:true,reason:"daily_mover_digest"}),
+      {headers:{...corsHeaders,"Content-Type":"application/json"}}
+    );
     const typesResolvingRecipientInternally = ["quick_lead_alert"];
 
     if (!type || (!recipientEmail && !typesResolvingRecipientInternally.includes(type))) {

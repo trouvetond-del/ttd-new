@@ -33,29 +33,8 @@ Deno.serve(async (req) => {
   if (!(await isAuthorizedCaller(req, sb))) return new Response("Unauthorized", { status: 401 });
   let groupages = 0, assigned = 0;
 
-  // 1) Groupages
-  const { data: alerts } = await sb.from("groupage_alerts").select("*")
-    .not("movers_alerted_at", "is", null).is("emails_sent_at", null).is("dismissed_at", null).limit(10);
-  if (alerts?.length) {
-    const { data: movers } = await sb.from("movers").select("email, company_name")
-      .eq("verification_status", "verified").not("email", "is", null);
-    for (const g of alerts) {
-      const { data: reqs } = await sb.from("quote_requests").select("id, from_city, to_city, moving_date, volume_m3").is("deleted_at", null).in("id", [g.request_a, g.request_b]);
-      const a = reqs?.find((r) => r.id === g.request_a), b = reqs?.find((r) => r.id === g.request_b);
-      if (!a || !b) { await sb.from("groupage_alerts").update({ emails_sent_at: new Date().toISOString() }).eq("id", g.id); continue; }
-      const leg = (r: typeof a) => `<li><b>${escapeHtml(r.from_city)} → ${escapeHtml(r.to_city)}</b> le ${fmt(r.moving_date)}${r.volume_m3 ? ` · ${r.volume_m3} m³` : ""}</li>`;
-      const same = g.kind === "same_route";
-      const title = same ? "🚚 Groupage : 2 déménagements sur le même trajet" : "🚚 Évitez le retour à vide";
-      const intro = same
-        ? `<p>Deux clients déménagent sur un trajet proche (moins de 200 km d'écart au départ et à l'arrivée), à ${g.days_apart} jour(s) d'intervalle. Un seul camion peut faire les deux missions.</p>`
-        : `<p>Après ce premier déménagement, un autre client part à moins de 200 km de votre point d'arrivée. Remplissez votre camion au retour.</p>`;
-      const body = `${intro}<ul>${leg(a)}${leg(b)}</ul><p>Connectez-vous à votre espace pour voir les demandes et envoyer vos devis.</p>`;
-      const list = (movers ?? []).map((m) => ({ to: [m.email as string], subject: title, html: layout(title, `<p>Bonjour ${escapeHtml(m.company_name ?? "")},</p>${body}`, "Voir les demandes") }));
-      try { await sendBatch(list); } catch (e) { console.error(e); break; }
-      await sb.from("groupage_alerts").update({ emails_sent_at: new Date().toISOString() }).eq("id", g.id);
-      groupages++;
-    }
-  }
+  // Les opportunités de groupage restent visibles dans Mission, sans email
+  // supplémentaire : les demandes sont dans le récapitulatif quotidien.
 
   // 2) Devis déposés par l'admin
   const { data: quotes } = await sb.from("quotes").select("id, price, quote_request_id, mover_id")

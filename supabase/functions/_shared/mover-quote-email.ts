@@ -120,3 +120,17 @@ export function buildMoverQuoteEmail(i: MoverQuoteEmailInput): string {
 </td></tr></table>
 </body></html>`;
 }
+
+// Récapitulatif compact : aucune identité ni adresse précise de client dans l'email.
+export function buildMoverDigestEmail(company: string | null, requests: Record<string, any>[]): string {
+  const cards = requests.map(q => {
+    const ref = esc(q.reference), link = `https://www.trouvetondemenageur.fr/mover/quote-requests?ref=${encodeURIComponent(q.reference)}`;
+    return `<section style="border:1px solid #e5e7eb;border-radius:12px;padding:18px;margin:16px 0">
+      <h2 style="font-size:18px;margin:0 0 8px">${esc(q.from_city)} ${esc(q.from_postal_code)} → ${esc(q.to_city)} ${esc(q.to_postal_code)}</h2>
+      <p>${ref} · ${esc(new Date(q.moving_date).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'}))} · <b>${esc(q.volume_m3)} m³</b></p>
+      <table role="presentation" width="100%">${row('Étage',floorLabel(q.floor_from),floorLabel(q.floor_to))}${row('Ascenseur',elevatorLabel(q.elevator_from,q.elevator_capacity_from),elevatorLabel(q.elevator_to,q.elevator_capacity_to))}${row('Monte-meuble',yesNo(q.furniture_lift_needed_departure),yesNo(q.furniture_lift_needed_arrival))}</table>
+      <p><a href="${link}&inventaire=1" style="color:#2563eb">Voir inventaire</a></p><p><a href="${link}" style="display:inline-block;padding:10px 16px;background:#059669;color:white;border-radius:24px;text-decoration:none">Consulter la demande et déposer mon devis</a></p>
+    </section>`;
+  }).join('');
+  return `<!doctype html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="font-family:Arial,sans-serif;color:#1f2937;margin:0"><main style="max-width:640px;margin:auto;padding:24px"><h1 style="font-size:24px">Vos déménagements disponibles</h1><p>Bonjour ${esc(company)},</p><p>Voici votre récapitulatif du jour. Consultez-le quand vous êtes disponible : vous ne recevez pas de relance toutes les quelques heures.</p>${cards}<p>Les possibilités de groupage sont consultables depuis votre espace Mission.</p><p>Vous pouvez désactiver ces emails dans <a href="https://www.trouvetondemenageur.fr/mover/notifications" style="color:#2563eb">vos préférences de notifications</a>.</p><p>L'équipe Trouve Ton Déménageur<br><a href="tel:${TEAM_PHONE_TEL}" style="color:#2563eb">${TEAM_PHONE}</a><br><a href="https://www.trouvetondemenageur.fr" style="color:#2563eb">www.trouvetondemenageur.fr</a></p></main></body></html>`;
+}

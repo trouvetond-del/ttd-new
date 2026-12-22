@@ -1,7 +1,6 @@
 name: Agent Partenaires box — mails de partenariat
 on:
-  schedule:
-    - cron: '23 8 * * 1-5'  # 9 h 23 Paris, du lundi au vendredi
+  # Envois et relances suspendus à la demande du propriétaire.
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -40,7 +39,7 @@ jobs:
           supabase secrets set --yes --project-ref bvvbkaluajgdurxnnqqu LOVABLE_API_KEY="$LOVABLE_API_KEY" GOOGLE_MAIL_API_KEY="$GOOGLE_MAIL_API_KEY" PARTNER_AGENT_SECRET="$PARTNER_AGENT_SECRET"
           supabase functions deploy partner-outreach --yes --project-ref bvvbkaluajgdurxnnqqu --no-verify-jwt
       - name: Lundi — chercher 10 nouveaux box en France (hors liste)
-        if: github.event_name != 'push'
+        if: ${{ false }}
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -49,7 +48,7 @@ jobs:
           node scripts/partner-agent/discover.mjs existing.json
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f new-partners.sql
       - name: Envoyer les mails du jour
-        if: github.event_name != 'push'
+        if: ${{ false }}
         env:
           PARTNER_AGENT_SECRET: ${{ secrets.PARTNER_AGENT_SECRET }}
         run: |

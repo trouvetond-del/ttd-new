@@ -30,7 +30,6 @@ export default function AdminPartners() {
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('');
-  const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function load() {
@@ -53,15 +52,6 @@ export default function AdminPartners() {
   const count = (s: string) => activePartners.filter(p => p.status === s).length;
   const nameOf = (id: string) => partners.find(p => p.id === id)?.name ?? '—';
 
-  async function relancer(p: Partner) {
-    setBusy(p.id); setMsg(null);
-    const { data, error } = await supabase.functions.invoke('partner-outreach', { body: { partnerId: p.id } });
-    let text = data?.error as string | undefined;
-    if (error) { try { text = (await (error as { context?: Response }).context?.json())?.error; } catch { /* ignore */ } }
-    if (error || data?.error) setMsg({ ok: false, text: text || "L'email n'a pas pu partir." });
-    else setMsg({ ok: true, text: `Mail de partenariat envoyé à ${p.name}.` });
-    setBusy(''); void load();
-  }
   async function setStatus(p: Partner, status: string) {
     const { error } = await supabase.from('storage_partners').update({ status }).eq('id', p.id);
     if (error) setMsg({ ok: false, text: 'Statut non enregistré.' }); else setPartners(prev => prev.map(x => x.id === p.id ? { ...x, status } : x));
@@ -76,7 +66,7 @@ export default function AdminPartners() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Partenaires box de stockage</h2>
-          <p className="text-sm text-gray-600">Chaque lundi, l'agent ajoute 10 nouveaux box trouvés partout en France (hors liste). Il envoie chaque matin jusqu'à 20 premiers mails, relance une fois à J+4 sans réponse, puis passe la fiche en « À appeler ».</p>
+          <p className="text-sm text-gray-600">Emails de partenariat en pause : aucun premier contact ni relance ne sera envoyé jusqu’à décision de l’équipe TTD. Les fiches et partenaires existants sont conservés.</p>
         </div>
         <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50"><RefreshCw size={16} />Actualiser</button>
       </div>
@@ -125,10 +115,10 @@ export default function AdminPartners() {
                 </td>
                 <td className="p-3 text-xs">{p.emails_sent} envoyé(s)<div className="text-gray-500">Dernier : {date(p.last_email_at)}</div></td>
                 <td className="p-3">
-                  <button disabled={!p.email || busy === p.id || p.status === 'refuse'} onClick={() => void relancer(p)}
-                    title={p.email ? 'Envoyer le mail de demande de partenariat' : "Pas d'email : à appeler"}
+                  <button disabled={true}
+                    title="Emails de partenariat en pause"
                     className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40">
-                    <Send size={14} />{busy === p.id ? 'Envoi…' : (p.emails_sent > 0 || p.last_email_at || ['contacte', 'relance', 'a_repondu', 'a_appeler'].includes(p.status)) ? 'Relancer' : 'Envoyer'}
+                    <Send size={14} />En pause
                   </button>
                 </td>
               </tr>

@@ -6,6 +6,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import QRCode from "npm:qrcode@1.5.4";
+import { PARTNER_OUTREACH_PAUSED } from "../_shared/mover-digest-rules.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -70,6 +71,7 @@ export function buildEmail(p: Partner, kind: "premier" | "relance") {
 }
 
 async function sendOne(sb: SupabaseClient, p: Partner, kind: "premier" | "relance", by: string) {
+  if (PARTNER_OUTREACH_PAUSED) throw new Error("Emails de partenariat en pause");
   if (!p.email) throw new Error("Pas d'email pour ce box : à appeler");
   const { subject, html, link } = buildEmail(p, kind);
   const png: Uint8Array = await QRCode.toBuffer(link, { width: 480, margin: 1, errorCorrectionLevel: "M" });
@@ -117,6 +119,7 @@ const COLS = "id,code,name,city,email,status,emails_sent,last_email_at,gmail_thr
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 200, headers: cors });
+  if (PARTNER_OUTREACH_PAUSED) return json({ok:false,paused:true,message:"Emails de partenariat en pause jusqu’à décision de l’équipe TTD.",first:0,followups:0});
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   try {
     const agentSecret = Deno.env.get("PARTNER_AGENT_SECRET");

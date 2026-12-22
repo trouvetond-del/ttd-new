@@ -27,19 +27,8 @@ SELECT cron.schedule(
   $$
 );
 
--- Relance des déménageurs sur les demandes ouvertes, toutes les 2 heures
--- (la fonction elle-même respecte une fréquence minimale par paire
--- déménageur/demande selon l'urgence : 2h/4h/6h/8h).
-SELECT cron.schedule(
-  'send-mover-quote-reminders-3h',
-  '0 */2 * * *',
-  $$
-  SELECT net.http_post(
-    url := 'https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/send-mover-quote-reminders',
-    headers := '{"Content-Type": "application/json"}'::jsonb
-  );
-  $$
-);
+-- Récapitulatif déménageurs : GitHub mover-daily-digest.yml, à 18 h Paris.
+-- Ne pas réinstaller l'ancien cron toutes les deux heures.
 
 -- Relance des profils Google jamais complétés, toutes les heures
 SELECT cron.schedule(

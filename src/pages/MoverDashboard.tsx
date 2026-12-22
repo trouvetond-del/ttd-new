@@ -395,11 +395,11 @@ function NotificationsPanel({ moverId }: { moverId: string }) {
           <h4 className="font-semibold text-gray-900 flex items-center gap-2"><Settings className="w-5 h-5 text-gray-600" /> Préférences de notifications</h4>
           <label className="flex items-start gap-3 cursor-pointer p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition">
             <input type="checkbox" checked={notifSettings.email_notifications_enabled} onChange={(e) => setNotifSettings(prev => ({ ...prev, email_notifications_enabled: e.target.checked }))} className="mt-1 h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
-            <div><span className="font-medium text-gray-900">Notifications email pour nouvelles demandes</span><p className="text-sm text-gray-600 mt-0.5">Recevez un email pour chaque nouvelle demande correspondant à votre zone d'activité</p></div>
+            <div><span className="font-medium text-gray-900">Récapitulatif quotidien des déménagements</span><p className="text-sm text-gray-600 mt-0.5">Un seul email à 18 h (heure de Paris), si des demandes correspondent à votre zone. Rappels espacés de 48 h, deux maximum par demande.</p></div>
           </label>
           <label className="flex items-start gap-3 cursor-pointer p-3 bg-white rounded-lg border border-gray-100 hover:border-green-200 transition">
             <input type="checkbox" checked={notifSettings.return_trip_alerts_enabled} onChange={(e) => setNotifSettings(prev => ({ ...prev, return_trip_alerts_enabled: e.target.checked }))} className="mt-1 h-5 w-5 text-green-600 border-gray-300 rounded focus:ring-green-500" />
-            <div><span className="font-medium text-gray-900">Alertes opportunités de retour</span><p className="text-sm text-gray-600 mt-0.5">Recevez une alerte quand un nouveau déménagement part de votre destination d'arrivée (évitez les retours à vide!)</p></div>
+            <div><span className="font-medium text-gray-900">Alertes opportunités de retour</span><p className="text-sm text-gray-600 mt-0.5">Consultez les possibilités de retour dans votre espace Mission, sans email supplémentaire.</p></div>
           </label>
           <div className="flex justify-end pt-2">
             <button onClick={saveNotifSettings} disabled={savingSettings} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition text-sm font-medium disabled:opacity-50">

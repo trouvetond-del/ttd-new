@@ -1,0 +1,91 @@
+name: Récapitulatif déménageurs — 18 h Paris et pause box
+on:
+  schedule:
+    - cron: '0 16 * * *'
+    - cron: '0 17 * * *'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/send-mover-quote-reminders/**'
+      - 'supabase/functions/partner-outreach/**'
+      - 'supabase/functions/send-notification/**'
+      - 'supabase/functions/send-groupage-emails/**'
+      - 'supabase/functions/_shared/mover-digest-rules.ts'
+      - 'supabase/functions/_shared/mover-quote-email.ts'
+      - 'scripts/mover-digest.test.ts'
+      - '.github/workflows/mover-daily-digest.yml'
+permissions:
+  contents: read
+concurrency:
+  group: mover-daily-digest
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Tester les limites et la pause
+        run: bun test scripts/mover-digest.test.ts
+      - uses: supabase/setup-cli@v1
+        if: github.event_name != 'schedule'
+        with:
+          version: 3.6.0
+      - name: Déployer les limites et suspendre les anciens rappels
+        if: github.event_name != 'schedule'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          for f in send-mover-quote-reminders partner-outreach send-notification send-groupage-emails; do
+            supabase functions deploy "$f" --yes --project-ref bvvbkaluajgdurxnnqqu --no-verify-jwt
+          done
+          python3 - <<'PYCODE'
+          import json,os,urllib.request
+          q="SELECT cron.unschedule(jobid) FROM cron.job WHERE command LIKE '%/functions/v1/send-mover-quote-reminders%' OR command LIKE '%/functions/v1/partner-outreach%';"
+          url='https://api.supabase.com/v1/projects/bvvbkaluajgdurxnnqqu/database/query'
+          headers={'Authorization':'Bearer '+os.environ['SUPABASE_ACCESS_TOKEN'],'Content-Type':'application/json'}
+          def query(sql):
+            return json.load(urllib.request.urlopen(urllib.request.Request(url,data=json.dumps({'query':sql}).encode(),headers=headers)))
+          query(q)
+          remaining=query("SELECT jobname FROM cron.job WHERE active AND (command LIKE '%/functions/v1/send-mover-quote-reminders%' OR command LIKE '%/functions/v1/partner-outreach%');")
+          assert remaining == [], remaining
+          print('Anciens rappels et cron box arrêtés')
+          PYCODE
+      - name: Vérifier sans envoyer d'email
+        if: github.event_name != 'schedule'
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os,urllib.request,urllib.error
+          url='https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/'
+          h={'Authorization':'Bearer '+os.environ['KEY'],'Content-Type':'application/json'}
+          def post(name,body,headers):
+            return json.load(urllib.request.urlopen(urllib.request.Request(url+name,data=json.dumps(body).encode(),headers=headers)))
+          d=post('send-mover-quote-reminders',{'dryRun':True},h)
+          assert d['emailsSent']==0 and d['dryRun']==True,d
+          print('Récapitulatif contrôlé à blanc',d)
+          p=post('partner-outreach',{}, {'Content-Type':'application/json'})
+          assert p['paused']==True and p['first']==0 and p['followups']==0,p
+          print('Box : aucun premier contact ni relance possible')
+          for t in ['activity_zone_new_quote','return_trip_opportunity']:
+            d=post('send-notification',{'type':t,'recipientEmail':'test@example.invalid','data':{}},h)
+            assert d.get('deferred')==True,d
+          try: post('send-mover-quote-reminders',{}, {'Content-Type':'application/json'})
+          except urllib.error.HTTPError as e: assert e.code==401,e.code
+          else: raise AssertionError('appel anonyme autorisé')
+          print('Envois individuels désactivés et accès anonyme refusé')
+          PYCODE
+      - name: Envoyer uniquement le récapitulatif de 18 h Paris
+        if: github.event_name == 'schedule'
+        env:
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          set -euo pipefail
+          offset=$(TZ=Europe/Paris date +%z)
+          if { [ "$offset" = +0100 ] && [ "$CRON" != '0 17 * * *' ]; } || { [ "$offset" = +0200 ] && [ "$CRON" != '0 16 * * *' ]; }; then exit 0; fi
+          curl -sS --fail-with-body -X POST https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/send-mover-quote-reminders -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}'
