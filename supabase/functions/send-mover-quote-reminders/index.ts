@@ -7,7 +7,9 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 Deno.serve(async req => {
   if (req.method !== "POST") return json({error:"Méthode non autorisée"},405);
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!key || req.headers.get("Authorization") !== `Bearer ${key}`) return json({error:"Non autorisé"},401);
+  const digestSecret = Deno.env.get("MOVER_DIGEST_SECRET");
+  const authorized = !!key && (req.headers.get("Authorization") === `Bearer ${key}` || (!!digestSecret && req.headers.get("x-agent-secret") === digestSecret));
+  if (!authorized) return json({error:"Non autorisé"},401);
   let body: {dryRun?: boolean; moverId?: string} = {};
   try { body = await req.json(); } catch { /* cron sans corps */ }
   if (body.moverId) return json({deferred:true,reason:"daily_mover_digest",emailsSent:0});

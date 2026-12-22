@@ -37,8 +37,11 @@ jobs:
         if: github.event_name != 'schedule'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DIGEST_SECRET: ${{ secrets.PARTNER_AGENT_SECRET }}
         run: |
           set -euo pipefail
+          test -n "$DIGEST_SECRET"
+          supabase secrets set --yes --project-ref bvvbkaluajgdurxnnqqu MOVER_DIGEST_SECRET="$DIGEST_SECRET"
           for f in send-mover-quote-reminders partner-outreach send-notification send-groupage-emails; do
             supabase functions deploy "$f" --yes --project-ref bvvbkaluajgdurxnnqqu --no-verify-jwt
           done
@@ -58,11 +61,12 @@ jobs:
         if: github.event_name != 'schedule'
         env:
           KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DIGEST_SECRET: ${{ secrets.PARTNER_AGENT_SECRET }}
         run: |
           python3 - <<'PYCODE'
           import json,os,urllib.request,urllib.error
           url='https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/'
-          h={'Authorization':'Bearer '+os.environ['KEY'],'Content-Type':'application/json'}
+          h={'x-agent-secret':os.environ['DIGEST_SECRET'],'Content-Type':'application/json'}
           def post(name,body,headers):
             return json.load(urllib.request.urlopen(urllib.request.Request(url+name,data=json.dumps(body).encode(),headers=headers)))
           d=post('send-mover-quote-reminders',{'dryRun':True},h)
@@ -83,9 +87,10 @@ jobs:
         if: github.event_name == 'schedule'
         env:
           KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DIGEST_SECRET: ${{ secrets.PARTNER_AGENT_SECRET }}
           CRON: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
           offset=$(TZ=Europe/Paris date +%z)
           if { [ "$offset" = +0100 ] && [ "$CRON" != '0 17 * * *' ]; } || { [ "$offset" = +0200 ] && [ "$CRON" != '0 16 * * *' ]; }; then exit 0; fi
-          curl -sS --fail-with-body -X POST https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/send-mover-quote-reminders -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' -d '{}'
+          curl -sS --fail-with-body -X POST https://bvvbkaluajgdurxnnqqu.supabase.co/functions/v1/send-mover-quote-reminders -H "x-agent-secret: $DIGEST_SECRET" -H 'Content-Type: application/json' -d '{}'
